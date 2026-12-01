@@ -15,10 +15,11 @@ import directory from "./directory.module.css";
 import { SupplierFact, SupplierStatus } from "./supplier-card";
 
 const comparisonFields: SupplierField[] = [
-	"delivery",
-	"minimum",
 	"price",
+	"availability",
 	"packaging",
+	"minimum",
+	"delivery",
 	"assortment",
 	"contact",
 	"city",

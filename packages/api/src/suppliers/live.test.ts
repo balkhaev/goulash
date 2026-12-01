@@ -24,7 +24,11 @@ test("all category and delivery-region pairs have comparable suppliers", () => {
 	for (const category of categories) {
 		for (const region of regions) {
 			const suppliers = listSuppliers({ category, region });
-			expect(suppliers.length).toBeGreaterThanOrEqual(4);
+			expect(suppliers.length).toBeGreaterThanOrEqual(7);
+			expect(
+				suppliers.filter(({ facts }) => facts.price && facts.availability)
+					.length
+			).toBeGreaterThanOrEqual(4);
 			expect(new Set(suppliers.map(({ id }) => id)).size).toBe(
 				suppliers.length
 			);
@@ -42,6 +46,19 @@ test("all category and delivery-region pairs have comparable suppliers", () => {
 			).toBe(true);
 		}
 	}
+});
+
+test("keeps the storefront price separate from local warehouse availability", () => {
+	const yeast = listSuppliers({ category: "yeast", region: "moscow" });
+	const gross = yeast.find(({ id }) => id === "grossfood.ru");
+	expect(gross?.facts.availability?.value).toContain("Для Москвы под заказ");
+	expect(gross?.facts.price).toBeUndefined();
+
+	const fillings = listSuppliers({ category: "fillings", region: "oblast" });
+	const confiture = fillings.find(({ id }) => id === "opt.med-konfitur.ru");
+	expect(confiture?.facts.price?.value).toContain("4 784 ₽ за 13 кг");
+	expect(confiture?.facts.availability?.value).toContain("В наличии");
+	expect(confiture?.facts.availability?.url).toBe(confiture?.facts.price?.url);
 });
 
 test("one request serves concurrent searches and caches only evidence-backed fields", async () => {

@@ -21,6 +21,7 @@ export type SupplierFilters = z.infer<typeof supplierFilters>;
 export const fields = {
 	address: "Адрес на карте",
 	assortment: "Ассортимент",
+	availability: "Наличие",
 	city: "Город поставщика",
 	contact: "Контакт для заказа",
 	delivery: "Доставка",
