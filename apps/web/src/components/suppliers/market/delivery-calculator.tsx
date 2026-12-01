@@ -4,16 +4,31 @@ import {
 	type SupplierFilters,
 	supplierFilters,
 } from "@goulash/api/suppliers/model";
+import { Button } from "@goulash/ui/components/button";
 import { Input } from "@goulash/ui/components/input";
-import { type ChangeEvent, useCallback, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { type ChangeEvent, useCallback } from "react";
 
 import { formatWeight, parseQuantity } from "../forecast-model";
 import { SupplierFact, SupplierStatus } from "../supplier-facts";
-import { estimateDelivery, type PurchaseOffer } from "./delivery-model";
+import {
+	type DeliverySettings,
+	deliveryQuote,
+	estimateDelivery,
+	type PurchaseOffer,
+} from "./delivery-model";
 import styles from "./market.module.css";
 import { numberFormat } from "./market-data";
 
 const categoryOrder = supplierFilters.shape.category.options;
+const quantityFormat = new Intl.NumberFormat("ru-RU", {
+	maximumFractionDigits: 3,
+	useGrouping: false,
+});
+
+export type MarketQuantity =
+	| string
+	| { category: SupplierFilters["category"]; needKg: number };
 
 function rubles(value: number) {
 	return `${numberFormat.format(value)} ₽`;
@@ -60,35 +75,44 @@ function OrderTotals({
 }
 
 function DeliveryEstimate({
+	delivery,
 	needKg,
+	onDeliveryChange,
 	offer: { supplier },
 }: {
+	delivery: DeliverySettings;
 	needKg: number | null;
+	onDeliveryChange: (settings: DeliverySettings) => void;
 	offer: PurchaseOffer;
 }) {
-	const [fee, setFee] = useState("");
-	const [onRoute, setOnRoute] = useState(false);
-	const changeFee = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-		setFee(event.currentTarget.value);
-	}, []);
-	const changeRoute = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-		setOnRoute(event.currentTarget.checked);
-	}, []);
+	const { fee, routeConfirmed } = delivery;
+	const changeFee = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) =>
+			onDeliveryChange({ ...delivery, fee: event.currentTarget.value }),
+		[delivery, onDeliveryChange]
+	);
+	const changeRoute = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) =>
+			onDeliveryChange({
+				...delivery,
+				routeConfirmed: event.currentTarget.checked,
+			}),
+		[delivery, onDeliveryChange]
+	);
 	const { deliveryPolicy, packQuote } = supplier;
-	const feeRubles = parseQuantity(fee, 10_000_000);
+	const shipping = deliveryQuote(delivery, deliveryPolicy);
 	const order =
 		needKg === null
 			? null
 			: estimateDelivery({
-					deliveryRubles: feeRubles,
+					...shipping,
 					needKg,
-					policy: deliveryPolicy,
 					quote: packQuote,
-					routeConfirmed: onRoute,
 				});
 	const freeRoute = order?.freeRouteAvailable === true;
-	const applyFreeRoute = freeRoute && onRoute;
-	const feeInvalid = !applyFreeRoute && fee.trim() !== "" && feeRubles === null;
+	const applyFreeRoute = freeRoute && routeConfirmed;
+	const feeInvalid =
+		!applyFreeRoute && fee.trim() !== "" && shipping.deliveryRubles === null;
 	const { freeRouteFromRubles, minimumKilograms, minimumRubles } =
 		deliveryPolicy ?? {};
 
@@ -96,7 +120,11 @@ function DeliveryEstimate({
 		<>
 			{freeRoute ? (
 				<label className={styles.route}>
-					<input checked={onRoute} onChange={changeRoute} type="checkbox" />
+					<input
+						checked={routeConfirmed}
+						onChange={changeRoute}
+						type="checkbox"
+					/>
 					<span>Адрес входит в бесплатный маршрут поставщика</span>
 				</label>
 			) : null}
@@ -137,28 +165,50 @@ function DeliveryEstimate({
 }
 
 export function DeliveryCalculator({
+	delivery,
 	offers,
+	onDeliveryChange,
 	onOfferChange,
+	onQuantityChange,
+	onUseOffer,
+	quantity,
 	region,
-	selectedKey,
+	selected,
 }: {
+	delivery: DeliverySettings;
 	offers: PurchaseOffer[];
+	onDeliveryChange: (settings: DeliverySettings) => void;
 	onOfferChange: (key: string) => void;
+	onQuantityChange: (value: string) => void;
+	onUseOffer: () => void;
+	quantity: MarketQuantity;
 	region: SupplierFilters["region"];
-	selectedKey: string;
+	selected?: PurchaseOffer;
 }) {
-	const [quantity, setQuantity] = useState("");
-	const selected = offers.find(({ key }) => key === selectedKey) ?? offers[0];
-	const needKg = parseQuantity(quantity, 1_000_000, 0.001);
-	const quantityInvalid = quantity.trim() !== "" && needKg === null;
+	const fromForecast =
+		typeof quantity !== "string" && quantity.category === selected?.category
+			? quantity.needKg
+			: null;
+	const weight = typeof quantity === "string" ? quantity : "";
+	const needKg = fromForecast ?? parseQuantity(weight, 1_000_000, 0.001);
+	const quantityInvalid = weight.trim() !== "" && needKg === null;
+	let weightHint = "Объём округляется вверх до целых упаковок.";
+	if (quantityInvalid) {
+		weightHint = "Введите вес от 0,001 до 1 000 000 кг.";
+	}
+	if (fromForecast !== null) {
+		weightHint = "Потребность из базового сценария прогноза.";
+	}
 	const changeOffer = useCallback(
 		(event: ChangeEvent<HTMLSelectElement>) =>
 			onOfferChange(event.currentTarget.value),
 		[onOfferChange]
 	);
-	const changeQuantity = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-		setQuantity(event.currentTarget.value);
-	}, []);
+	const changeQuantity = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) =>
+			onQuantityChange(event.currentTarget.value),
+		[onQuantityChange]
+	);
 
 	return (
 		<section
@@ -207,19 +257,25 @@ export function DeliveryCalculator({
 							maxLength={18}
 							onChange={changeQuantity}
 							placeholder="Например, 50"
-							value={quantity}
+							value={
+								fromForecast === null
+									? weight
+									: quantityFormat.format(fromForecast)
+							}
 						/>
-						<small id="market-order-weight-hint">
-							{quantityInvalid
-								? "Введите вес от 0,001 до 1 000 000 кг."
-								: "Объём округляется вверх до целых упаковок."}
-						</small>
+						<small id="market-order-weight-hint">{weightHint}</small>
 					</label>
 					<DeliveryEstimate
-						key={`${region}:${selected.key}`}
+						delivery={delivery}
 						needKg={needKg}
 						offer={selected}
+						onDeliveryChange={onDeliveryChange}
 					/>
+					<div>
+						<Button onClick={onUseOffer} variant="outline">
+							В прогноз <ArrowRight aria-hidden="true" data-icon="inline-end" />
+						</Button>
+					</div>
 					<details className={styles.deliveryTerms}>
 						<summary>Условия поставщика</summary>
 						<dl>

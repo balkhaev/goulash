@@ -214,8 +214,12 @@ function PriceTable({
 	);
 }
 
-export function PriceChart() {
-	const [priceView, setPriceView] = useState("retail");
+export function PriceChart({
+	initialView = "retail",
+}: {
+	initialView?: string;
+}) {
+	const [priceView, setPriceView] = useState(initialView);
 	const view = marketPriceViews.find(({ value }) => value === priceView);
 	const changeView = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
 		setPriceView(event.currentTarget.value);

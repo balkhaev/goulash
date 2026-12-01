@@ -5,6 +5,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { z } from "zod";
 
 import { parseForecastDraft } from "./forecast-model";
+import { deliveryFeeLimit } from "./market/delivery-model";
 
 export const forecastNameLimit = 100;
 
@@ -31,6 +32,19 @@ const plan = z.object({
 	filters: supplierFilters,
 	pricing: z
 		.object({
+			delivery: z
+				.object({
+					deliveryRubles: z.number().min(0).max(deliveryFeeLimit).nullable(),
+					policy: z
+						.object({
+							freeRouteFromRubles: z.number().nonnegative().optional(),
+							minimumKilograms: z.number().nonnegative().optional(),
+							minimumRubles: z.number().nonnegative().optional(),
+						})
+						.optional(),
+					routeConfirmed: z.boolean(),
+				})
+				.optional(),
 			quote,
 			source: z
 				.object({

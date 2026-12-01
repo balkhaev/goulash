@@ -1,12 +1,12 @@
 import { categories, type SupplierFilters } from "@goulash/api/suppliers/model";
 import { Button } from "@goulash/ui/components/button";
 import { ArrowRight, Cherry, Layers3, Wheat } from "lucide-react";
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback } from "react";
 
 import { CatalogIntro } from "./catalog-intro";
 import { CatalogRegion } from "./catalog-region";
 import directory from "./directory.module.css";
-import { type PurchaseOffer, purchaseOfferKey } from "./market/delivery-model";
+import { purchaseOfferKey } from "./market/delivery-model";
 import { MarketAnalysis } from "./market/market-analysis";
 import styles from "./overview.module.css";
 import type { RecommendedOffer } from "./recommended-offers";
@@ -88,24 +88,24 @@ function RecommendedCard({
 }
 
 export function DirectoryOverview({
+	calculator,
+	marketCategory,
 	offers,
+	onCalculate,
 	onCatalog,
 	onCategory,
 	onRegion,
-	purchaseOffers,
 	region,
 }: {
+	calculator: ReactNode;
+	marketCategory?: SupplierFilters["category"];
 	offers: RecommendedOffer[];
+	onCalculate: (key: string) => void;
 	onCatalog: () => void;
 	onCategory: (category: SupplierFilters["category"]) => void;
 	onRegion: (region: SupplierFilters["region"]) => void;
-	purchaseOffers: PurchaseOffer[];
 	region: SupplierFilters["region"];
 }) {
-	const first = offers.find(({ category }) => category === "flour");
-	const [selectedKey, setSelectedKey] = useState(
-		first ? purchaseOfferKey(first.category, first.supplier) : ""
-	);
 	return (
 		<>
 			<CatalogIntro onCatalog={onCatalog} />
@@ -134,18 +134,13 @@ export function DirectoryOverview({
 						<RecommendedCard
 							key={offer.category}
 							offer={offer}
-							onCalculate={setSelectedKey}
+							onCalculate={onCalculate}
 							onCategory={onCategory}
 						/>
 					))}
 				</div>
 			</section>
-			<MarketAnalysis
-				offers={purchaseOffers}
-				onOfferChange={setSelectedKey}
-				region={region}
-				selectedKey={selectedKey}
-			/>
+			<MarketAnalysis calculator={calculator} category={marketCategory} />
 		</>
 	);
 }

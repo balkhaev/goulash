@@ -3,18 +3,14 @@
 import {
 	categories,
 	regions,
-	type Supplier,
 	type SupplierFilters,
 	supplierFilters,
 } from "@goulash/api/suppliers/model";
 import { Button } from "@goulash/ui/components/button";
-import { useQuery } from "@tanstack/react-query";
 import { CalendarRange, ChartNoAxesCombined, FlaskConical } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useCallback, useState } from "react";
 
 import { toast } from "sonner";
-
-import { useTRPC } from "@/utils/trpc";
 
 import directory from "./directory.module.css";
 import styles from "./forecast.module.css";
@@ -29,6 +25,11 @@ import {
 	parseForecastDraft,
 } from "./forecast-model";
 import { ForecastResults } from "./forecast-results";
+import {
+	type DeliverySettings,
+	deliveryQuote,
+	type PurchaseOffer,
+} from "./market/delivery-model";
 import {
 	type ForecastPlan,
 	formatForecastDate,
@@ -89,10 +90,13 @@ function ForecastInputField({
 }
 
 interface ForecastProps {
+	delivery: DeliverySettings;
 	filters: SupplierFilters;
-	initialFilters: SupplierFilters;
-	initialSuppliers: Supplier[];
+	offers: PurchaseOffer[];
+	onDelivery: (needKg: number) => void;
 	onFilters: (next: SupplierFilters) => void;
+	onPriceChange: (selection: string) => void;
+	selectedPrice: string;
 	visible: boolean;
 }
 
@@ -113,15 +117,16 @@ export function PurchaseForecast(props: ForecastProps) {
 		forecast?: SavedForecast;
 		revision: number;
 	}>({ revision: 0 });
-	const { filters, onFilters, visible } = props;
+	const { filters, onFilters, onPriceChange, visible } = props;
 
 	const open = useCallback(
 		(forecast: SavedForecast) => {
 			onFilters(forecast.plan.filters);
+			onPriceChange(initialPriceOption(forecast.plan.pricing));
 			setSelection(({ revision }) => ({ forecast, revision: revision + 1 }));
 			window.scrollTo(0, 0);
 		},
-		[onFilters]
+		[onFilters, onPriceChange]
 	);
 
 	const changeFilters = useCallback(
@@ -181,7 +186,8 @@ function resolvePrice(
 	selected: string,
 	custom: CustomPrice,
 	savedPricing: Pricing,
-	options: Supplier[]
+	options: PurchaseOffer[],
+	delivery: DeliverySettings
 ): { value: string; pricing?: Pricing } {
 	if (selected === "snapshot") {
 		return { pricing: savedPricing, value: savedPricing ? selected : "" };
@@ -190,13 +196,14 @@ function resolvePrice(
 		const quote = parseCustomQuote(custom.kilograms, custom.rubles);
 		return { pricing: quote ? { quote } : undefined, value: selected };
 	}
-	const offer = options.find(({ id }) => id === selected);
+	const offer = options.find(({ key }) => key === selected)?.supplier;
 	const source = offer?.facts.price;
 	if (!(offer?.packQuote && source)) {
 		return { value: "" };
 	}
 	return {
 		pricing: {
+			delivery: deliveryQuote(delivery, offer.deliveryPolicy),
 			quote: offer.packQuote,
 			source: { checkedAt: offer.checkedAt, name: offer.name, url: source.url },
 		},
@@ -210,15 +217,13 @@ function ForecastPriceFields({
 	custom,
 	options,
 	savedPricing,
-	unavailable,
 	value,
 }: {
 	changeCustom: (event: ChangeEvent<HTMLInputElement>) => void;
 	chooseOffer: (event: ChangeEvent<HTMLSelectElement>) => void;
 	custom: CustomPrice;
-	options: Supplier[];
+	options: PurchaseOffer[];
 	savedPricing: Pricing;
-	unavailable: boolean;
 	value: string;
 }) {
 	const manual = value === "manual";
@@ -236,13 +241,11 @@ function ForecastPriceFields({
 							{formatWeight(savedPricing.quote.kilograms)}
 						</option>
 					) : null}
-					{options.map(({ id, name, packQuote }) =>
-						packQuote ? (
-							<option key={id} value={id}>
-								{name} · {packQuote.label} · {formatWeight(packQuote.kilograms)}
-							</option>
-						) : null
-					)}
+					{options.map(({ key, supplier: { name, packQuote } }) => (
+						<option key={key} value={key}>
+							{name} · {packQuote.label} · {formatWeight(packQuote.kilograms)}
+						</option>
+					))}
 				</select>
 			</label>
 			{manual ? (
@@ -263,35 +266,52 @@ function ForecastPriceFields({
 					/>
 				</div>
 			) : null}
-			{unavailable ? (
-				<p className={styles.hint}>
-					Каталог временно недоступен. Можно ввести свою фасовку и цену.
-				</p>
-			) : null}
 		</fieldset>
 	);
 }
 
+function ForecastFormStatus({
+	invalidDraft,
+	invalidPrice,
+	sample,
+}: {
+	invalidDraft: boolean;
+	invalidPrice: boolean;
+	sample: boolean;
+}) {
+	return (
+		<>
+			{sample ? (
+				<p className={styles.exampleNote}>
+					Загружен пример. Для рабочего плана замените значения на свои.
+				</p>
+			) : null}
+			{invalidDraft ? (
+				<p className={styles.formError} role="alert">
+					Заполните четыре недели и остаток числом от 0 до 1 000 000 кг.
+					Ожидание укажите от 0 до 90 дней, запас после поставки от 1 до 90,
+					резерв от 0 до 30. Используйте целые дни.
+				</p>
+			) : null}
+			{invalidPrice ? (
+				<p className={styles.formError} role="status">
+					Для оценки бюджета введите вес упаковки больше нуля и цену.
+				</p>
+			) : null}
+		</>
+	);
+}
+
 function ForecastEditor({
+	delivery,
 	filters,
 	initial,
-	initialFilters,
-	initialSuppliers,
-	visible,
+	offers,
+	onDelivery,
 	onFilters,
-}: ForecastProps & { initial?: SavedForecast }) {
-	const trpc = useTRPC();
-	const catalog = useQuery(
-		trpc.suppliers.list.queryOptions(filters, {
-			enabled: visible,
-			initialData:
-				filters.category === initialFilters.category &&
-				filters.region === initialFilters.region
-					? initialSuppliers
-					: undefined,
-			staleTime: 300_000,
-		})
-	);
+	onPriceChange,
+	selectedPrice,
+}: Omit<ForecastProps, "visible"> & { initial?: SavedForecast }) {
 	const initialPricing = initial?.plan.pricing;
 	const [draft, setDraft] = useState(
 		() => initial?.plan.draft ?? initialForecastDraft()
@@ -300,20 +320,29 @@ function ForecastEditor({
 	const [sample, setSample] = useState(initial?.plan.sample ?? false);
 	const [asOf, setAsOf] = useState(initial?.plan.asOf);
 	const [record, setRecord] = useState(initial);
-	const [selected, setSelected] = useState(() =>
-		initialPriceOption(initialPricing)
-	);
 	const [custom, setCustom] = useState(() => ({
 		kilograms: initialPricing?.quote.kilograms.toString() ?? "",
 		rubles: initialPricing?.quote.rubles.toString() ?? "",
 	}));
-	const options = (catalog.data ?? []).filter(({ packQuote }) => packQuote);
+	const options = offers.filter(
+		({ category }) => category === filters.category
+	);
 	const savedPricing = initialPricing?.source ? initialPricing : undefined;
-	const priceSelection = resolvePrice(selected, custom, savedPricing, options);
+	const priceSelection = resolvePrice(
+		selectedPrice,
+		custom,
+		savedPricing,
+		options,
+		delivery
+	);
 	const { pricing } = priceSelection;
 	const input = showResult ? parseForecastDraft(draft) : null;
+	const scenarios = input ? forecastPurchase(input, pricing?.quote) : null;
 	const currentRecord = forecastForFilters(record, filters);
-	const calculationDate = currentRecord ? asOf : undefined;
+	const calculationDate =
+		currentRecord && selectedPrice === initialPriceOption(initialPricing)
+			? asOf
+			: undefined;
 	const plan: ForecastPlan = {
 		asOf: calculationDate,
 		draft,
@@ -350,7 +379,6 @@ function ForecastEditor({
 			const { name, value } = event.currentTarget;
 			const next = supplierFilters.safeParse({ ...filters, [name]: value });
 			if (next.success) {
-				setSelected("");
 				setAsOf(undefined);
 				setRecord(undefined);
 				onFilters(next.data);
@@ -373,10 +401,13 @@ function ForecastEditor({
 		setAsOf(undefined);
 		setDraft((current) => ({ ...current, [name]: value }));
 	}, []);
-	const chooseOffer = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-		setSelected(event.currentTarget.value);
-		setAsOf(undefined);
-	}, []);
+	const chooseOffer = useCallback(
+		(event: ChangeEvent<HTMLSelectElement>) => {
+			onPriceChange(event.currentTarget.value);
+			setAsOf(undefined);
+		},
+		[onPriceChange]
+	);
 	const changeCustom = useCallback((event: ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = event.currentTarget;
 		setAsOf(undefined);
@@ -393,16 +424,22 @@ function ForecastEditor({
 		setDraft(initialForecastDraft());
 		setAsOf(undefined);
 		setRecord(undefined);
-		setSelected("");
+		onPriceChange("");
 		setCustom({ kilograms: "", rubles: "" });
 		setSample(false);
 		setShowResult(false);
-	}, []);
+	}, [onPriceChange]);
 	const submit = useCallback((event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setAsOf(undefined);
 		setShowResult(true);
 	}, []);
+	const needKg = scenarios?.base.needKg;
+	const openDelivery = useCallback(() => {
+		if (needKg) {
+			onDelivery(needKg);
+		}
+	}, [needKg, onDelivery]);
 
 	return (
 		<div className={styles.layout}>
@@ -484,26 +521,15 @@ function ForecastEditor({
 					custom={custom}
 					options={options}
 					savedPricing={savedPricing}
-					unavailable={catalog.isError}
 					value={priceSelection.value}
 				/>
-				{sample ? (
-					<p className={styles.exampleNote}>
-						Загружен пример. Для рабочего плана замените значения на свои.
-					</p>
-				) : null}
-				{showResult && !input ? (
-					<p className={styles.formError} role="alert">
-						Заполните четыре недели и остаток числом от 0 до 1 000 000 кг.
-						Ожидание укажите от 0 до 90 дней, запас после поставки от 1 до 90,
-						резерв от 0 до 30. Используйте целые дни.
-					</p>
-				) : null}
-				{showResult && priceSelection.value === "manual" && !pricing ? (
-					<p className={styles.formError} role="status">
-						Для оценки бюджета введите вес упаковки больше нуля и цену.
-					</p>
-				) : null}
+				<ForecastFormStatus
+					invalidDraft={showResult && !input}
+					invalidPrice={
+						showResult && priceSelection.value === "manual" && !pricing
+					}
+					sample={sample}
+				/>
 				<div className={styles.actions}>
 					<Button className={styles.action} type="submit">
 						Рассчитать
@@ -528,7 +554,7 @@ function ForecastEditor({
 					) : null}
 				</div>
 			</form>
-			{input ? (
+			{input && scenarios ? (
 				<ForecastResults
 					actions={
 						priceSelection.value === "" || pricing ? (
@@ -542,9 +568,9 @@ function ForecastEditor({
 					}
 					historical={Boolean(calculationDate)}
 					input={input}
-					plans={forecastPurchase(input, pricing?.quote)}
-					priceSource={pricing?.source}
-					quote={pricing?.quote}
+					onDelivery={needKg && options.length ? openDelivery : undefined}
+					plans={scenarios}
+					pricing={pricing}
 				/>
 			) : (
 				<div className={styles.empty}>

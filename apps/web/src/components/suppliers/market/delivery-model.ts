@@ -5,7 +5,11 @@ import type {
 	SupplierPackQuote,
 } from "@goulash/api/suppliers/model";
 
-import { packOrder } from "../forecast-model";
+import {
+	type ForecastScenario,
+	packOrder,
+	parseQuantity,
+} from "../forecast-model";
 
 type Category = SupplierFilters["category"];
 
@@ -13,6 +17,49 @@ export interface PurchaseOffer {
 	category: Category;
 	key: string;
 	supplier: Supplier & { packQuote: SupplierPackQuote };
+}
+
+export const deliveryFeeLimit = 10_000_000;
+
+export interface DeliverySettings {
+	fee: string;
+	routeConfirmed: boolean;
+}
+
+export const emptyDeliverySettings: DeliverySettings = {
+	fee: "",
+	routeConfirmed: false,
+};
+
+export interface DeliveryQuote {
+	deliveryRubles: number | null;
+	policy?: SupplierDeliveryPolicy;
+	routeConfirmed: boolean;
+}
+
+export function deliveryQuote(
+	settings: DeliverySettings,
+	policy?: SupplierDeliveryPolicy
+): DeliveryQuote {
+	return {
+		deliveryRubles: parseQuantity(settings.fee, deliveryFeeLimit),
+		policy,
+		routeConfirmed: settings.routeConfirmed,
+	};
+}
+
+export function estimateForecastDelivery(
+	scenario: ForecastScenario,
+	pricing?: { delivery?: DeliveryQuote; quote: SupplierPackQuote }
+) {
+	if (!(pricing?.delivery && scenario.needKg > 0)) {
+		return;
+	}
+	return estimateDelivery({
+		...pricing.delivery,
+		needKg: scenario.needKg,
+		quote: pricing.quote,
+	});
 }
 
 export function purchaseOfferKey(
@@ -44,16 +91,17 @@ export function estimateDelivery({
 		minimumMet &&
 		freeRouteFromRubles !== undefined &&
 		order.cost >= freeRouteFromRubles;
-	const appliedDelivery =
+	const selectedDelivery =
 		freeRouteAvailable && routeConfirmed ? 0 : deliveryRubles;
+	const appliedDelivery = minimumMet ? selectedDelivery : null;
 	const total =
-		minimumMet && appliedDelivery !== null
+		typeof appliedDelivery === "number"
 			? Math.round((order.cost + appliedDelivery) * 100) / 100
 			: null;
 
 	return {
 		...order,
-		delivery: total === null ? null : appliedDelivery,
+		delivery: appliedDelivery,
 		freeRouteAvailable,
 		minimumMet,
 		total,

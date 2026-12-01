@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import styles from "./forecast.module.css";
 import { downloadForecast } from "./forecast-excel";
 import { forecastPurchase, parseForecastDraft } from "./forecast-model";
+import { estimateForecastDelivery } from "./market/delivery-model";
 import {
 	type ForecastPlan,
 	forecastNameLimit,
@@ -288,8 +289,10 @@ function ForecastHistoryItem({
 	const shortage = base
 		? `${kilograms.format(base.preDeliveryShortage)} кг`
 		: "—";
-	const cost = base?.cost;
+	const total = base ? estimateForecastDelivery(base, pricing)?.total : null;
+	const cost = total ?? base?.cost;
 	const budget = typeof cost === "number" ? `${rubles.format(cost)} ₽` : "—";
+	const budgetDescription = typeof total === "number" ? "С доставкой" : "Товар";
 	const openItem = useCallback(
 		(event: MouseEvent<HTMLButtonElement>) => {
 			const details = event.currentTarget.closest("details");
@@ -342,7 +345,12 @@ function ForecastHistoryItem({
 			<tr>
 				<th scope="row">{description}</th>
 				<td className={styles.historyNumber}>{quantity}</td>
-				<td className={styles.historyNumber}>{budget}</td>
+				<td className={styles.historyNumber}>
+					{budget}
+					{typeof cost === "number" ? (
+						<div className={styles.historyMeta}>{budgetDescription}</div>
+					) : null}
+				</td>
 				<td className={styles.historyNumber}>{shortage}</td>
 				<td>{actions}</td>
 			</tr>
@@ -359,7 +367,7 @@ function ForecastHistoryItem({
 						<dd>{quantity}</dd>
 					</div>
 					<div>
-						<dt>Бюджет</dt>
+						<dt>{typeof cost === "number" ? budgetDescription : "Бюджет"}</dt>
 						<dd>{budget}</dd>
 					</div>
 					<div>
