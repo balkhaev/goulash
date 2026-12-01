@@ -1,26 +1,113 @@
-.comparison {
-	padding-block-start: 21px;
-	margin-block-start: 34px;
-	scroll-margin-block-start: 94px;
-	border-block-start: 1px solid var(--directory-line);
+.tray {
+	position: fixed;
+	inset-block-end: 0;
+	inset-inline: 0;
+	z-index: 3;
+	padding: 11px 16px max(11px, env(safe-area-inset-bottom));
+	color: #f7f4e9;
+	pointer-events: none;
+}
+
+.trayInner {
+	display: flex;
+	gap: 18px;
+	align-items: center;
+	justify-content: space-between;
+	width: min(810px, 100%);
+	padding: 9px 10px 9px 17px;
+	margin-inline: auto;
+	pointer-events: auto;
+	background: #2b4033;
+	border: 1px solid #597258;
+	border-radius: 17px;
+	box-shadow: 0 7px 32px #1f2c2340;
+}
+
+.traySelection {
+	min-inline-size: 0;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.trayNames {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 12px;
+	color: #d7e3d2;
+	white-space: nowrap;
+}
+
+.openButton {
+	min-height: 44px;
+	padding-inline: 14px;
+	font-weight: 680;
+	color: #263c2d;
+	background: #ecf1e4;
+	border-radius: 11px;
+}
+
+.openButton:hover {
+	background: #d8e6d3;
+}
+
+.dialog {
+	position: fixed;
+	inset: 0;
+	width: min(1100px, calc(100% - 40px));
+	max-width: none;
+	max-height: calc(100dvh - 48px);
+	padding: 0;
+	margin: auto;
+	overflow: hidden;
+	color: var(--directory-ink);
+	background: var(--directory-paper);
+	border: 1px solid var(--directory-line);
+	border-radius: 20px;
+	box-shadow: 0 20px 70px #1e2a2355;
+}
+
+.dialog::backdrop {
+	background: #18251eb5;
+}
+
+.dialogInner {
+	display: flex;
+	flex-direction: column;
+	max-height: inherit;
+	padding: 21px;
 }
 
 .heading {
-	margin-block-end: 15px;
+	display: flex;
+	flex: 0 0 auto;
+	gap: 12px;
+	align-items: flex-start;
+	justify-content: space-between;
+	margin-block-end: 14px;
 }
 
 .heading p,
-.scrollHint {
+.scrollHint,
+.empty {
 	margin-block-start: 5px;
 	font-size: 14px;
 	color: var(--directory-secondary);
 }
 
+.close {
+	min-inline-size: 44px;
+	min-height: 44px;
+	color: var(--directory-green);
+	border-radius: 10px;
+}
+
 .tableFrame {
+	min-height: 0;
 	overflow: auto;
+	overscroll-behavior: contain;
 	background: var(--directory-paper);
 	border: 1px solid var(--directory-line);
-	border-radius: 14px;
+	border-radius: 13px;
 }
 
 .tableFrame:focus-visible {
@@ -39,26 +126,35 @@
 	position: sticky;
 	inset-inline-start: 0;
 	z-index: 1;
-	min-width: 145px;
-	padding: 11px 13px;
+	min-width: 133px;
+	padding: 11px 12px;
 	font-size: 13px;
 	font-weight: 650;
 	color: #394536;
 	text-align: start;
-	background: #eef0e5;
+	background: #edf0e7;
 	border-inline-end: 1px solid var(--directory-line);
 }
 
+.corner,
+.supplierColumn {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 2;
+	border-block-end: 1px solid var(--directory-line);
+}
+
 .corner {
+	z-index: 3;
 	color: #344735;
 }
 
 .supplierColumn {
-	min-width: 205px;
-	padding: 9px 13px 12px;
+	min-width: 208px;
+	padding: 9px 12px 12px;
 	vertical-align: top;
 	text-align: start;
-	background: #f2f4eb;
+	background: #f0f3e9;
 	border-inline-end: 1px solid var(--directory-line);
 }
 
@@ -70,7 +166,7 @@
 
 .supplierCell {
 	display: flex;
-	gap: 7px;
+	gap: 6px;
 	align-items: center;
 	justify-content: space-between;
 	min-height: 41px;
@@ -94,26 +190,26 @@
 }
 
 .remove {
-	min-inline-size: 37px;
-	min-height: 37px;
-	border-radius: 7px;
+	min-inline-size: 44px;
+	min-height: 44px;
+	border-radius: 8px;
 }
 
 .rowLabel,
 .cell {
 	vertical-align: top;
-	border-block-start: 1px solid var(--directory-line);
+	border-block-end: 1px solid var(--directory-line);
 }
 
 .cell {
 	width: 26%;
-	padding: 10px 13px;
+	padding: 10px 12px;
 	font-size: 13px;
 	border-inline-end: 1px solid var(--directory-line);
 }
 
 .row:nth-child(even) .cell {
-	background: #fbfbf6;
+	background: #f8f8f0;
 }
 
 .scrollHint {
@@ -121,15 +217,30 @@
 }
 
 @media (max-width: 760px) {
+	.trayInner {
+		gap: 9px;
+		padding-inline-start: 12px;
+	}
+	.dialog {
+		width: calc(100% - 16px);
+		max-height: calc(100dvh - 20px);
+		border-radius: 15px;
+	}
+	.dialogInner {
+		padding: 12px;
+	}
+	.heading {
+		gap: 7px;
+		margin-block-end: 8px;
+	}
 	.corner,
 	.rowLabel {
-		min-width: 112px;
-		max-width: 112px;
-		padding-inline: 8px;
-		text-align: start;
+		min-width: 103px;
+		max-width: 103px;
+		padding-inline: 7px;
 	}
 	.supplierColumn {
-		min-width: 188px;
+		min-width: 170px;
 	}
 	.cell,
 	.supplierColumn {
@@ -137,6 +248,7 @@
 	}
 	.scrollHint {
 		display: flex;
+		flex: 0 0 auto;
 		gap: 6px;
 		align-items: center;
 		margin-block: 0 9px;

@@ -16,7 +16,6 @@ import {
 	ExternalLink,
 	Info,
 	LoaderCircle,
-	Search,
 } from "lucide-react";
 import { useCallback } from "react";
 
@@ -45,6 +44,30 @@ function sameFilters(
 }
 
 const supplierPlural = new Intl.PluralRules("ru");
+const whitespace = /\s+/u;
+
+function searchText(value: string) {
+	return value.normalize("NFKC").toLowerCase().replaceAll("ё", "е");
+}
+
+function matchSuppliers(suppliers: Supplier[] | undefined, query: string) {
+	const tokens = searchText(query).trim().split(whitespace).filter(Boolean);
+	if (!(suppliers && tokens.length > 0)) {
+		return suppliers;
+	}
+
+	return suppliers.filter(({ name, facts }) => {
+		const text = searchText(
+			[
+				name,
+				facts.assortment?.value,
+				facts.packaging?.value,
+				facts.price?.value,
+			].join(" ")
+		);
+		return tokens.every((token) => text.includes(token));
+	});
+}
 
 function pluralSuppliers(total: number) {
 	const format = supplierPlural.select(total);
@@ -157,12 +180,14 @@ export function CatalogResults({
 	initialFilters,
 	initialSuppliers,
 	comparison,
+	query,
 	workspace,
 }: {
 	filters: SupplierFilters;
 	initialFilters: SupplierFilters;
 	initialSuppliers: Supplier[];
 	comparison: ComparisonSelection;
+	query: string;
 	workspace: Workspace;
 }) {
 	const trpc = useTRPC();
@@ -183,7 +208,7 @@ export function CatalogResults({
 	const retryCatalog = useCallback(async () => {
 		await refetch();
 	}, [refetch]);
-	const suppliers = catalog.data;
+	const suppliers = matchSuppliers(catalog.data, query);
 	const result = currentLive ? live.data : undefined;
 	const found = result?.suppliers.length ?? 0;
 
@@ -192,10 +217,10 @@ export function CatalogResults({
 			<div className={styles.resultsHeader}>
 				<div className={styles.sectionTitleBlock}>
 					<h2 className={directory.displayTitle} id="results-title">
-						Поставщики по данным их сайтов
+						{categories[filters.category].label}
 					</h2>
-					<p>
-						{regions[filters.region]} · {categories[filters.category].label}
+					<p aria-live="polite">
+						{regions[filters.region]}
 						{suppliers ? ` · ${pluralSuppliers(suppliers.length)}` : ""}
 					</p>
 				</div>
@@ -212,7 +237,7 @@ export function CatalogResults({
 							data-icon="inline-start"
 						/>
 					) : (
-						<Search aria-hidden="true" data-icon="inline-start" />
+						<Compass aria-hidden="true" data-icon="inline-start" />
 					)}
 					{searching ? "Ищем…" : "Найти ещё"}
 				</Button>
@@ -242,7 +267,9 @@ export function CatalogResults({
 			) : null}
 			{suppliers?.length === 0 ? (
 				<p className={styles.notice}>
-					В каталоге пока нет поставщиков по этим фильтрам.
+					{query.trim()
+						? "По запросу ничего не нашлось. Попробуйте другое название."
+						: "В каталоге пока нет поставщиков по этим фильтрам."}
 				</p>
 			) : null}
 			{suppliers && suppliers.length > 0 ? (

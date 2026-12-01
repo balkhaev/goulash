@@ -4,92 +4,92 @@
 	min-inline-size: 0;
 	background: var(--directory-paper);
 	border: 1px solid var(--directory-line);
-	border-radius: 15px;
-	box-shadow: 0 2px 6px #2c302608;
+	border-radius: 20px;
+	box-shadow: 0 4px 10px #3e352508;
 }
 
 .card[data-selected="true"] {
-	border-color: #9faf97;
-	box-shadow: 0 0 0 1px #b6c4ac66;
+	border-color: #819578;
+	box-shadow: 0 0 0 1px #819578;
 }
 
 .cardHeader {
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-start;
-	min-height: 161px;
-	padding: 14px 17px 15px;
-	border-block-end: 1px solid var(--directory-line);
+	padding: 13px 18px 14px;
 }
 
 .statusRow {
 	display: flex;
-	gap: 5px;
+	gap: 8px;
 	align-items: center;
 	justify-content: space-between;
-	min-height: 42px;
-	margin-block-end: 7px;
+	margin-block-end: 8px;
 }
 
 .status {
 	display: inline-flex;
 	gap: 5px;
-	align-items: center;
+	align-items: flex-start;
 	width: fit-content;
 	max-width: 100%;
-	min-height: 24px;
-	padding: 3px 7px;
-	font-size: 11.5px;
+	min-height: 23px;
+	padding: 4px 8px;
+	font-size: 11px;
 	font-weight: 650;
-	line-height: 1.25;
-	color: #705122;
-	background: #f7eed8;
-	border-radius: 5px;
+	line-height: 1.3;
+	color: #72511f;
+	background: #f6ecd4;
+	border-radius: 99px;
 }
 
 .status[data-kind="verified"] {
-	color: #345439;
-	background: #e9f0e2;
+	color: #3e5839;
+	background: #edf2e8;
 }
 
 .status[data-kind="map"] {
-	color: #424e3c;
-	background: #ebeee6;
-}
-
-.status[data-kind="map"]:hover {
-	text-decoration: underline;
+	color: #46513e;
+	background: #eeefe6;
 }
 
 .status svg {
 	flex: 0 0 auto;
 }
 
+.status[href]:hover {
+	text-decoration: underline;
+}
+
 .bookmark {
 	min-inline-size: 44px;
 	min-height: 44px;
 	color: var(--directory-green);
-	border-radius: 8px;
+	border-radius: 12px;
+}
+
+.bookmark svg {
+	inline-size: 19px;
+	block-size: 19px;
 }
 
 .bookmark[aria-pressed="true"] {
-	background: #e7eddf;
+	color: #294631;
+	background: #e6eede;
 }
 
 .name {
 	margin: 0;
-	font-size: clamp(19px, 1.65vw, 23px);
-	font-weight: 700;
-	line-height: 1.23;
+	font-size: clamp(20px, 1.55vw, 23px);
+	font-weight: 720;
+	line-height: 1.2;
 	color: var(--directory-ink);
-	letter-spacing: -0.042em;
+	letter-spacing: -0.035em;
 	overflow-wrap: anywhere;
 }
 
 .assortment {
-	margin-block-start: 5px;
+	margin-block-start: 7px;
 	font-size: 13px;
-	line-height: 1.4;
+	line-height: 1.5;
 	color: var(--directory-secondary);
 }
 
@@ -98,7 +98,51 @@
 }
 
 .cardBody {
-	padding: 0 17px;
+	padding-inline: 18px;
+}
+
+.offer {
+	padding: 13px 14px;
+	margin: 0 0 7px;
+	background: #eff3ea;
+	border: 1px solid #e4ebdf;
+	border-radius: 12px;
+}
+
+.offer dt {
+	margin-block-end: 3px;
+	font-size: 11px;
+	font-weight: 660;
+	color: #50654a;
+}
+
+.offer dd {
+	margin: 0;
+	line-height: 1.34;
+}
+
+.price {
+	margin-block-end: 10px;
+}
+
+.price dd {
+	font-size: 16.5px;
+	font-weight: 710;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.021em;
+}
+
+.price a {
+	font-weight: inherit;
+}
+
+.availability {
+	padding-block-start: 8px;
+	border-block-start: 1px solid #dce5d8;
+}
+
+.availability dd {
+	font-size: 13px;
 }
 
 .facts {
@@ -107,17 +151,17 @@
 
 .factRow {
 	display: grid;
-	grid-template-columns: minmax(0, 94px) minmax(0, 1fr);
-	gap: 12px;
+	grid-template-columns: minmax(0, 98px) minmax(0, 1fr);
+	gap: 10px;
 	align-items: baseline;
-	min-height: 41px;
 	padding-block: 9px;
 	border-block-end: 1px solid var(--directory-line);
 }
 
 .factLabel {
 	font-size: 12px;
-	font-weight: 600;
+	font-weight: 620;
+	line-height: 1.35;
 	color: var(--directory-secondary);
 }
 
@@ -127,16 +171,24 @@
 	line-height: 1.4;
 }
 
+.factRow[data-field="contact"] a {
+	color: var(--directory-green);
+	text-decoration: underline;
+	text-decoration-color: #b6c2aa;
+}
+
 .factValue {
-	font-weight: 560;
+	font-weight: 550;
 	color: var(--directory-ink);
 	overflow-wrap: anywhere;
 	text-decoration-color: #6a7c61;
 	text-underline-offset: 3px;
 }
 
-.factValue:hover {
+.factValue:hover,
+.factRow[data-field="contact"] a:hover {
 	text-decoration-line: underline;
+	text-decoration-color: currentColor;
 }
 
 .factValue svg {
@@ -148,21 +200,17 @@
 
 .unknown {
 	font-size: 0.96em;
+	font-weight: 500;
 	color: var(--directory-secondary);
-}
-
-.details {
-	margin-block: 0;
 }
 
 .detailsSummary {
 	display: flex;
-	gap: 7px;
+	gap: 8px;
 	align-items: center;
-	justify-content: space-between;
 	min-height: 44px;
-	font-size: 13px;
-	font-weight: 650;
+	font-size: 12.5px;
+	font-weight: 640;
 	color: var(--directory-green);
 	cursor: pointer;
 	list-style: none;
@@ -172,28 +220,32 @@
 	display: none;
 }
 
+.detailChevron {
+	margin-inline-start: auto;
+}
+
 .details[open] .detailChevron {
 	transform: rotate(180deg);
 }
 
 .detailContent {
-	padding: 0 10px 8px;
+	padding: 0 11px 9px;
 	margin-block-end: 12px;
-	background: #f4f4ec;
-	border: 1px solid #e8e9df;
-	border-radius: 9px;
+	background: #f6f5ee;
+	border: 1px solid var(--directory-line);
+	border-radius: 10px;
 }
 
 .noteLabel {
 	display: block;
-	margin-block: 8px 4px;
+	margin-block: 9px 5px;
 	font-size: 12px;
 	font-weight: 650;
 	color: var(--directory-secondary);
 }
 
 .note {
-	min-height: 60px;
+	min-height: 68px;
 	background: var(--directory-paper);
 	border-radius: 8px;
 }
@@ -206,17 +258,19 @@
 
 .cardFooter {
 	display: flex;
-	gap: 8px;
+	flex-wrap: wrap;
+	gap: 4px 8px;
 	align-items: center;
 	justify-content: space-between;
-	min-height: 60px;
-	padding: 7px 17px;
+	min-height: 61px;
+	padding: 8px 18px;
+	margin-block-start: auto;
 	border-block-start: 1px solid var(--directory-line);
 }
 
 .sourceLink {
 	display: inline-flex;
-	gap: 6px;
+	gap: 5px;
 	align-items: center;
 	min-height: 44px;
 	font-size: 13px;
@@ -231,24 +285,24 @@
 
 .compare {
 	min-height: 44px;
-	padding-inline: 9px;
+	padding-inline: 10px;
 	font-size: 12px;
-	color: var(--directory-green);
-	border-radius: 8px;
+	border-radius: 10px;
 }
 
-.compare[aria-pressed="true"] {
-	background: #e8efdf;
-	border-color: #afbea5;
+@media (min-width: 760px) {
+	.cardHeader {
+		min-height: 150px;
+	}
 }
 
 @media (max-width: 600px) {
-	.cardHeader {
-		min-height: 0;
-		padding-block-end: 12px;
+	.cardHeader,
+	.cardBody,
+	.cardFooter {
+		padding-inline: 14px;
 	}
 	.factRow {
-		grid-template-columns: minmax(0, 88px) minmax(0, 1fr);
-		gap: 9px;
+		grid-template-columns: minmax(0, 90px) minmax(0, 1fr);
 	}
 }

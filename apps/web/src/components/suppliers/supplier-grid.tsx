@@ -2,6 +2,7 @@
 
 import type { Supplier } from "@goulash/api/suppliers/model";
 
+import { comparisonKey } from "./comparison-key";
 import styles from "./directory.module.css";
 import { type CompareButtonState, SupplierCard } from "./supplier-card";
 import type { useSupplierWorkspace } from "./supplier-workspace";
@@ -16,7 +17,8 @@ function compareState(
 	supplier: Supplier,
 	selection: ComparisonSelection
 ): CompareButtonState {
-	if (selection.items.some(({ id }) => supplier.id === id)) {
+	const key = comparisonKey(supplier);
+	if (selection.items.some((item) => comparisonKey(item) === key)) {
 		return "selected";
 	}
 	return selection.items.length >= selection.limit ? "limit" : "available";
