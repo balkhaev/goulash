@@ -155,7 +155,6 @@ export function SupplierDirectory({
 					filters={filters}
 					initialFilters={initialFilters}
 					initialSuppliers={initialSuppliers}
-					key={filters.category}
 					onFilters={changeFilters}
 					visible={view === "forecast"}
 				/>

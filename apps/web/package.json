@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node ../../.devhub/launch.cjs apps/web:dev",
     "build": "next build",
     "check-types": "tsc --noEmit",
-    "start": "next start",
-    "env:generate": "varlock codegen"
+    "dev": "node ../../.devhub/launch.cjs apps/web:dev",
+    "env:generate": "varlock codegen",
+    "start": "next start"
   },
   "dependencies": {
     "@goulash/api": "workspace:*",
@@ -29,6 +29,7 @@
     "react-dom": "catalog:",
     "sonner": "catalog:",
     "varlock": "catalog:",
+    "write-excel-file": "^4.1.1",
     "zod": "catalog:"
   },
   "devDependencies": {
