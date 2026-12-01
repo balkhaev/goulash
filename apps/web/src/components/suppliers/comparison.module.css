@@ -1,0 +1,139 @@
+.comparison {
+	padding-block-start: 21px;
+	margin-block-start: 34px;
+	scroll-margin-block-start: 18px;
+	border-block-start: 1px solid var(--directory-line);
+}
+
+.heading {
+	margin-block-end: 15px;
+}
+
+.heading p,
+.scrollHint {
+	margin-block-start: 5px;
+	font-size: 14px;
+	color: var(--directory-secondary);
+}
+
+.tableFrame {
+	overflow: auto;
+	background: var(--directory-paper);
+	border: 1px solid var(--directory-line);
+	border-radius: 14px;
+}
+
+.tableFrame:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+.table {
+	width: 100%;
+	text-align: start;
+	border-spacing: 0;
+}
+
+.corner,
+.rowLabel {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 1;
+	min-width: 145px;
+	padding: 11px 13px;
+	font-size: 13px;
+	font-weight: 650;
+	color: #394536;
+	background: #eef0e5;
+	border-inline-end: 1px solid var(--directory-line);
+}
+
+.corner {
+	color: #344735;
+}
+
+.supplierColumn {
+	min-width: 205px;
+	padding: 9px 13px 12px;
+	vertical-align: top;
+	background: #f2f4eb;
+	border-inline-end: 1px solid var(--directory-line);
+}
+
+.supplierCell {
+	display: flex;
+	gap: 7px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 41px;
+	margin-block-end: 3px;
+}
+
+.supplierLink {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--directory-green);
+	overflow-wrap: anywhere;
+}
+
+.supplierLink:hover {
+	text-decoration: underline;
+}
+
+.supplierLink svg {
+	display: inline;
+	vertical-align: -0.1em;
+}
+
+.remove {
+	min-inline-size: 37px;
+	min-height: 37px;
+	border-radius: 7px;
+}
+
+.rowLabel,
+.cell {
+	vertical-align: top;
+	border-block-start: 1px solid var(--directory-line);
+}
+
+.cell {
+	width: 26%;
+	padding: 10px 13px;
+	font-size: 13px;
+	border-inline-end: 1px solid var(--directory-line);
+}
+
+.row:nth-child(even) .cell {
+	background: #fbfbf6;
+}
+
+.scrollHint {
+	display: none;
+}
+
+@media (max-width: 760px) {
+	.corner,
+	.rowLabel {
+		min-width: 112px;
+		max-width: 112px;
+		padding-inline: 8px;
+	}
+	.supplierColumn {
+		min-width: 169px;
+	}
+	.cell,
+	.supplierColumn {
+		padding-inline: 8px;
+	}
+	.scrollHint {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		margin-block: 0 9px;
+		font-size: 12px;
+	}
+	.scrollHint svg {
+		flex: 0 0 auto;
+	}
+}

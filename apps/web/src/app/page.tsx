@@ -1,7 +1,19 @@
 import { listSuppliers } from "@goulash/api/suppliers/catalog";
 import type { SupplierFilters } from "@goulash/api/suppliers/model";
+import { Golos_Text, Lora } from "next/font/google";
 
-import { SupplierDirectory } from "./supplier-directory";
+import { CatalogIntro } from "@/components/suppliers/catalog-intro";
+import { SupplierDirectory } from "@/components/suppliers/directory";
+
+const sans = Golos_Text({
+	subsets: ["cyrillic", "latin"],
+	variable: "--font-directory-sans",
+});
+
+const serif = Lora({
+	subsets: ["cyrillic", "latin"],
+	variable: "--font-directory-serif",
+});
 
 const initialFilters = {
 	category: "flour",
@@ -10,9 +22,13 @@ const initialFilters = {
 
 export default function Home() {
 	return (
-		<SupplierDirectory
-			initialFilters={initialFilters}
-			initialSuppliers={listSuppliers(initialFilters)}
-		/>
+		<div className={`${sans.variable} ${serif.variable}`}>
+			<SupplierDirectory
+				initialFilters={initialFilters}
+				initialSuppliers={listSuppliers(initialFilters)}
+			>
+				<CatalogIntro />
+			</SupplierDirectory>
+		</div>
 	);
 }

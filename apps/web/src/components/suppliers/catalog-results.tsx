@@ -1,0 +1,260 @@
+"use client";
+
+import {
+	categories,
+	type LiveSearchResult,
+	regions,
+	type Supplier,
+	type SupplierFilters,
+} from "@goulash/api/suppliers/model";
+import { Button } from "@goulash/ui/components/button";
+import { Skeleton } from "@goulash/ui/components/skeleton";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+	Compass,
+	ExternalLink,
+	Info,
+	LoaderCircle,
+	Search,
+} from "lucide-react";
+import { useCallback } from "react";
+
+import { useTRPC } from "@/utils/trpc";
+
+import styles from "./catalog.module.css";
+import directory from "./directory.module.css";
+import { type ComparisonSelection, SupplierGrid } from "./supplier-grid";
+import type { useSupplierWorkspace } from "./supplier-workspace";
+
+const liveMessages: Record<LiveSearchResult["status"], string> = {
+	complete: "Дополнительных поставщиков по этим фильтрам не найдено.",
+	error:
+		"Поисковый сервис не ответил. Попробуйте ещё раз через несколько минут.",
+	limited: "Лимит живого поиска исчерпан. Попробуйте позже.",
+	links: "Поиск нашёл страницы. На них можно уточнить условия напрямую.",
+};
+
+const mapNotes = {
+	reference:
+		"Поиск по всему региону не ответил. Показываем известные объекты с карты.",
+	region: "Организации из OpenStreetMap в выбранном регионе.",
+	snapshot:
+		"OpenStreetMap не ответил. Показываем сохранённые сведения об объектах с карты.",
+};
+
+type Workspace = ReturnType<typeof useSupplierWorkspace>;
+
+function sameFilters(
+	first: SupplierFilters | undefined,
+	second: SupplierFilters
+) {
+	return first?.category === second.category && first.region === second.region;
+}
+
+const supplierPlural = new Intl.PluralRules("ru");
+
+function pluralSuppliers(total: number) {
+	const format = supplierPlural.select(total);
+	const words = {
+		few: "поставщика",
+		many: "поставщиков",
+		one: "поставщик",
+		other: "поставщика",
+		two: "поставщика",
+		zero: "поставщиков",
+	};
+	return `${total} ${words[format]}`;
+}
+
+function CatalogLoading() {
+	return (
+		<div className={directory.grid} role="status">
+			<span className="sr-only">Загружаем каталог</span>
+			{[0, 1, 2].map((item) => (
+				<div aria-hidden="true" className={styles.loadingCard} key={item}>
+					<Skeleton className={styles.loadingPill} />
+					<Skeleton className={styles.loadingTitle} />
+					<Skeleton className={styles.loadingLine} />
+					<Skeleton className={styles.loadingLine} />
+					<Skeleton className={styles.loadingLine} />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function LiveResults({
+	result,
+	comparison,
+	workspace,
+}: {
+	result: LiveSearchResult;
+	comparison: ComparisonSelection;
+	workspace: Workspace;
+}) {
+	const fromMap = result.source === "osm";
+
+	if (result.suppliers.length > 0) {
+		return (
+			<section aria-labelledby="live-heading" className={styles.liveResults}>
+				<div className={styles.liveHeading}>
+					<span className={styles.liveIcon}>
+						<Compass aria-hidden="true" size={21} />
+					</span>
+					<div className={styles.sectionTitleBlock}>
+						<h2 className={directory.displayTitle} id="live-heading">
+							{fromMap ? "Найдено на карте" : "Из интернета"}
+						</h2>
+						<p>
+							{fromMap
+								? `${mapNotes[result.mapScope ?? "region"]} Уточните ассортимент и доставку у продавца.`
+								: "Сведения извлечены из фрагментов страниц. Проверьте условия на сайте поставщика."}
+						</p>
+					</div>
+				</div>
+				<SupplierGrid
+					comparison={comparison}
+					suppliers={result.suppliers}
+					workspace={workspace}
+				/>
+			</section>
+		);
+	}
+
+	return (
+		<div className={styles.liveResults}>
+			<p className={styles.notice} role="status">
+				<Info aria-hidden="true" size={18} />
+				{fromMap && result.status === "complete"
+					? "На карте пока нет подходящих организаций по этим фильтрам."
+					: liveMessages[result.status]}
+			</p>
+			{result.links.length > 0 && (
+				<ul className={styles.searchLinks}>
+					{result.links.map((link) => (
+						<li key={link.url}>
+							<a
+								className={styles.searchLink}
+								href={link.url}
+								rel="noreferrer noopener"
+								target="_blank"
+							>
+								{link.title} <ExternalLink aria-hidden="true" size={15} />
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
+	);
+}
+
+export function CatalogResults({
+	filters,
+	initialFilters,
+	initialSuppliers,
+	comparison,
+	workspace,
+}: {
+	filters: SupplierFilters;
+	initialFilters: SupplierFilters;
+	initialSuppliers: Supplier[];
+	comparison: ComparisonSelection;
+	workspace: Workspace;
+}) {
+	const trpc = useTRPC();
+	const catalog = useQuery(
+		trpc.suppliers.list.queryOptions(filters, {
+			initialData: sameFilters(initialFilters, filters)
+				? initialSuppliers
+				: undefined,
+			staleTime: 300_000,
+		})
+	);
+	const live = useMutation(trpc.suppliers.findMore.mutationOptions());
+	const currentLive = sameFilters(live.variables, filters);
+	const searching = currentLive && live.isPending;
+	const { mutate } = live;
+	const { refetch } = catalog;
+	const findMore = useCallback(() => mutate(filters), [filters, mutate]);
+	const retryCatalog = useCallback(async () => {
+		await refetch();
+	}, [refetch]);
+	const suppliers = catalog.data;
+	const result = currentLive ? live.data : undefined;
+
+	return (
+		<section aria-labelledby="results-title" className={styles.results}>
+			<div className={styles.resultsHeader}>
+				<div className={styles.sectionTitleBlock}>
+					<h2 className={directory.displayTitle} id="results-title">
+						Проверенные поставщики
+					</h2>
+					<p>
+						{regions[filters.region]} · {categories[filters.category].label}
+						{suppliers ? ` · ${pluralSuppliers(suppliers.length)}` : ""}
+					</p>
+				</div>
+				<Button
+					className={styles.searchButton}
+					disabled={searching}
+					onClick={findMore}
+					variant="outline"
+				>
+					{searching ? (
+						<LoaderCircle
+							aria-hidden="true"
+							className={styles.spinner}
+							data-icon="inline-start"
+						/>
+					) : (
+						<Search aria-hidden="true" data-icon="inline-start" />
+					)}
+					{searching ? "Ищем…" : "Найти ещё"}
+				</Button>
+			</div>
+			{catalog.isFetching && !suppliers ? <CatalogLoading /> : null}
+			{catalog.isError ? (
+				<div className={styles.notice} role="alert">
+					<Info aria-hidden="true" size={18} /> Каталог не загрузился.
+					<Button
+						className={directory.action}
+						onClick={retryCatalog}
+						variant="outline"
+					>
+						Повторить
+					</Button>
+				</div>
+			) : null}
+			{suppliers?.length === 0 ? (
+				<p className={styles.notice}>
+					В каталоге пока нет поставщиков по этим фильтрам.
+				</p>
+			) : null}
+			{suppliers && suppliers.length > 0 ? (
+				<SupplierGrid
+					comparison={comparison}
+					suppliers={suppliers}
+					workspace={workspace}
+				/>
+			) : null}
+			{searching ? (
+				<p className={styles.notice} role="status">
+					Ищем дополнительные варианты по выбранной категории и региону.
+				</p>
+			) : null}
+			{currentLive && live.isError ? (
+				<p className={styles.notice} role="status">
+					Не удалось запустить поиск. Попробуйте ещё раз.
+				</p>
+			) : null}
+			{result ? (
+				<LiveResults
+					comparison={comparison}
+					result={result}
+					workspace={workspace}
+				/>
+			) : null}
+		</section>
+	);
+}
