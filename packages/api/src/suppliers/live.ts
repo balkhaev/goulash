@@ -4,6 +4,7 @@ import {
 	type SupplierFilters,
 	supplierDomain,
 } from "./model";
+import { searchOsmSuppliers } from "./osm";
 import { extractSuppliers, searchYandex, type YandexConfig } from "./yandex";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,10 +20,6 @@ interface Dependencies {
 	request?: typeof fetch;
 }
 
-function empty(status: LiveSearchResult["status"]): LiveSearchResult {
-	return { links: [], status, suppliers: [] };
-}
-
 export function createLiveSupplierSearch(
 	config: YandexConfig,
 	{ request = fetch, now = Date.now }: Dependencies = {}
@@ -30,8 +27,20 @@ export function createLiveSupplierSearch(
 	const cache = new Map<string, CachedResult>();
 	const pending = new Map<string, Promise<LiveSearchResult>>();
 	let startedAt: number[] = [];
+	const source = config.folderId && config.searchKey ? "yandex" : "osm";
+
+	function empty(status: LiveSearchResult["status"]): LiveSearchResult {
+		return { links: [], source, status, suppliers: [] };
+	}
 
 	async function find(filters: SupplierFilters): Promise<LiveSearchResult> {
+		if (source === "osm") {
+			return {
+				...empty("complete"),
+				...(await searchOsmSuppliers(filters, request)),
+			};
+		}
+
 		const knownDomains = new Set(
 			listSuppliers(filters).map((supplier) => supplier.id)
 		);
@@ -52,7 +61,7 @@ export function createLiveSupplierSearch(
 		try {
 			const suppliers = await extractSuppliers(config, fresh, request);
 			if (suppliers.length > 0) {
-				return { links: [], status: "complete", suppliers };
+				return { ...empty("complete"), suppliers };
 			}
 		} catch (error) {
 			console.warn(
@@ -63,6 +72,7 @@ export function createLiveSupplierSearch(
 
 		return {
 			links: fresh.map(({ title, url }) => ({ title, url })),
+			source,
 			status: "links",
 			suppliers: [],
 		};
@@ -71,10 +81,6 @@ export function createLiveSupplierSearch(
 	return function findMore(
 		filters: SupplierFilters
 	): Promise<LiveSearchResult> {
-		if (!(config.folderId && config.searchKey)) {
-			return Promise.resolve(empty("unavailable"));
-		}
-
 		const key = `${filters.category}/${filters.region}`;
 		const time = now();
 		const cached = cache.get(key);
@@ -102,7 +108,9 @@ export function createLiveSupplierSearch(
 				return empty("error");
 			})
 			.then((result) => {
-				const ttl = result.status === "complete" ? DAY_MS : RETRY_DELAY_MS;
+				const fullResult =
+					result.status === "complete" && result.mapScope !== "reference";
+				const ttl = fullResult ? DAY_MS : RETRY_DELAY_MS;
 				cache.set(key, { expiresAt: now() + ttl, result });
 				return result;
 			})

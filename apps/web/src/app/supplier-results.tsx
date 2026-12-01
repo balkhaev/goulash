@@ -69,6 +69,8 @@ export function SupplierCard({
 	onCompare: (supplier: Supplier) => void;
 }) {
 	const verified = supplier.status === "verified";
+	const fromMap = supplier.source === "osm";
+	const reviewStatus = verified ? "Источник проверен" : "Требует проверки";
 	const noteId = useId();
 	const onSave = useCallback(() => toggleSaved(supplier), [supplier]);
 	const onSelect = useCallback(
@@ -89,7 +91,17 @@ export function SupplierCard({
 					) : (
 						<Search aria-hidden="true" size={13} />
 					)}
-					{verified ? "Источник проверен" : "Требует проверки"}
+					{fromMap ? (
+						<a
+							href="https://www.openstreetmap.org/copyright"
+							rel="noreferrer noopener"
+							target="_blank"
+						>
+							© OpenStreetMap contributors
+						</a>
+					) : (
+						reviewStatus
+					)}
 				</span>
 				<Button
 					aria-label={
@@ -111,7 +123,10 @@ export function SupplierCard({
 				</span>
 				<div>
 					<h3>{supplier.name}</h3>
-					<p>{supplier.facts.assortment?.value ?? unknown}</p>
+					<p>
+						{supplier.facts.assortment?.value ??
+							(fromMap ? "Возможный поставщик" : unknown)}
+					</p>
 				</div>
 			</div>
 			<dl className={styles.summaryFacts}>
@@ -134,6 +149,7 @@ export function SupplierCard({
 						[
 							"contact",
 							"city",
+							...(fromMap ? (["address", "website"] as const) : []),
 							"packaging",
 							"documents",
 						] satisfies SupplierField[]
@@ -166,7 +182,8 @@ export function SupplierCard({
 
 			<footer className={styles.cardFooter}>
 				<a href={supplier.url} rel="noreferrer noopener" target="_blank">
-					На сайт <ExternalLink aria-hidden="true" size={14} />
+					{fromMap ? "На карте" : "На сайт"}{" "}
+					<ExternalLink aria-hidden="true" size={14} />
 				</a>
 				<Button
 					aria-label={`Сравнить: ${supplier.name}`}
@@ -246,16 +263,22 @@ export function SupplierComparison({
 						</tr>
 					</thead>
 					<tbody>
-						{fieldNames.map((field) => (
-							<tr key={field}>
-								<th scope="row">{fields[field]}</th>
-								{suppliers.map((supplier) => (
-									<td key={supplier.id}>
-										<Fact field={field} supplier={supplier} />
-									</td>
-								))}
-							</tr>
-						))}
+						{fieldNames
+							.filter(
+								(field) =>
+									(field !== "address" && field !== "website") ||
+									suppliers.some((supplier) => supplier.facts[field])
+							)
+							.map((field) => (
+								<tr key={field}>
+									<th scope="row">{fields[field]}</th>
+									{suppliers.map((supplier) => (
+										<td key={supplier.id}>
+											<Fact field={field} supplier={supplier} />
+										</td>
+									))}
+								</tr>
+							))}
 					</tbody>
 				</table>
 			</section>
