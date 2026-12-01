@@ -1,11 +1,15 @@
 .card {
+	--card-inset: clamp(14px, 4vw, 20px);
+	--card-radius: 18px;
 	display: flex;
 	flex-direction: column;
 	min-inline-size: 0;
+
+	container: supplier-card / inline-size;
 	background: var(--directory-paper);
 	border: 1px solid var(--directory-line);
-	border-radius: 20px;
-	box-shadow: 0 4px 10px #3e352508;
+	border-radius: var(--card-radius);
+	box-shadow: 0 2px 6px #3e352508;
 }
 
 .card[data-selected="true"] {
@@ -14,11 +18,10 @@
 }
 
 .cardHeader {
-	padding: 13px 18px 14px;
-}
-
-.statusRow {
-	margin-block-end: 8px;
+	display: grid;
+	gap: 6px;
+	justify-items: start;
+	padding: var(--card-inset) var(--card-inset) 14px;
 }
 
 .status {
@@ -56,19 +59,25 @@
 }
 
 .name {
+	min-inline-size: 0;
 	margin: 0;
-	font-size: clamp(20px, 1.55vw, 23px);
+	font-size: 23px;
 	font-weight: 720;
-	line-height: 1.2;
+	line-height: 1.16;
 	color: var(--directory-ink);
 	letter-spacing: -0.035em;
 	overflow-wrap: anywhere;
 }
 
+.cardHeader .status {
+	margin-block-end: 3px;
+}
+
 .assortment {
-	margin-block-start: 7px;
+	min-inline-size: 0;
+	margin: 0;
 	font-size: 13px;
-	line-height: 1.5;
+	line-height: 1.45;
 	color: var(--directory-secondary);
 }
 
@@ -77,14 +86,16 @@
 }
 
 .cardBody {
-	padding-inline: 18px;
+	display: grid;
+	gap: 14px;
+	padding-inline: var(--card-inset);
 }
 
 .offer {
-	padding: 13px 14px;
-	margin: 0 0 7px;
-	background: #eff3ea;
-	border: 1px solid #e4ebdf;
+	padding: 12px 14px;
+	margin: 0;
+	background: #edf2e8;
+	border: 1px solid #dfe8da;
 	border-radius: 12px;
 }
 
@@ -97,18 +108,14 @@
 
 .offer dd {
 	margin: 0;
-	line-height: 1.34;
-}
-
-.price {
-	margin-block-end: 10px;
+	line-height: 1.35;
 }
 
 .price dd {
-	font-size: 16.5px;
+	font-size: 18px;
 	font-weight: 710;
 	font-variant-numeric: tabular-nums;
-	letter-spacing: -0.021em;
+	letter-spacing: -0.025em;
 }
 
 .price a {
@@ -116,7 +123,8 @@
 }
 
 .availability {
-	padding-block-start: 8px;
+	padding-block-start: 9px;
+	margin-block-start: 10px;
 	border-block-start: 1px solid #dce5d8;
 }
 
@@ -147,7 +155,30 @@
 .factDescription {
 	margin: 0;
 	font-size: 13px;
-	line-height: 1.4;
+	line-height: 1.45;
+}
+
+.cardBody > .facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 16px;
+}
+
+.cardBody > .facts > .factRow {
+	display: block;
+	grid-column: 1 / -1;
+	padding: 0;
+	border: 0;
+}
+
+.cardBody > .facts .factDescription {
+	margin-block-start: 3px;
+}
+
+@container supplier-card (width >= 305px) {
+	.cardBody > .facts > :is([data-field="packaging"], [data-field="minimum"]) {
+		grid-column: auto;
+	}
 }
 
 .factRow[data-field="contact"] a {
@@ -175,6 +206,19 @@
 	margin-inline-start: 2px;
 	vertical-align: -0.1em;
 	color: #637358;
+}
+
+.card .factValue {
+	display: inline-grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 3px;
+	max-inline-size: 100%;
+	text-wrap: pretty;
+}
+
+.card .factValue svg {
+	margin-block-start: 0.22em;
+	margin-inline-start: 0;
 }
 
 .unknown {
@@ -236,15 +280,29 @@
 }
 
 .cardFooter {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 8px;
-	align-items: center;
-	justify-content: space-between;
-	min-height: 61px;
-	padding: 8px 18px;
+	padding-block-start: 14px;
 	margin-block-start: auto;
+}
+
+.cardFooter .details {
+	margin-inline: var(--card-inset);
 	border-block-start: 1px solid var(--directory-line);
+}
+
+.cardFooter .detailsSummary:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.cardActions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 10px var(--card-inset) 12px;
+	background: #f7f6ef;
+	border-block-start: 1px solid var(--directory-line);
+	border-end-start-radius: calc(var(--card-radius) - 1px);
+	border-end-end-radius: calc(var(--card-radius) - 1px);
 }
 
 .sourceLink {
@@ -269,18 +327,44 @@
 	border-radius: 10px;
 }
 
-@media (min-width: 760px) {
-	.cardHeader {
-		min-height: 129px;
-	}
+.cardActions .sourceLink,
+.cardActions .compare {
+	justify-content: center;
+	height: auto;
+	padding: 6px 7px;
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+	white-space: normal;
+	border-radius: 9px;
+}
+
+.cardActions .sourceLink {
+	color: #fffefa;
+	background: var(--directory-green);
+}
+
+.cardActions .sourceLink:hover {
+	text-decoration: none;
+	background: #263b2b;
+}
+
+.cardActions .sourceLink svg {
+	flex: 0 0 auto;
+}
+
+.cardActions .compare[aria-pressed="true"] {
+	color: var(--directory-green);
+	background: #dce8d7;
+	border-color: #9eb096;
+}
+
+.card :is(a, summary):focus-visible {
+	outline: 2px solid var(--directory-green);
+	outline-offset: 2px;
 }
 
 @media (max-width: 600px) {
-	.cardHeader,
-	.cardBody,
-	.cardFooter {
-		padding-inline: 14px;
-	}
 	.factRow {
 		grid-template-columns: minmax(0, 90px) minmax(0, 1fr);
 	}
