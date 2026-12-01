@@ -214,9 +214,7 @@ export function SupplierComparison({
 							<ComparisonTable onRemove={remove} suppliers={suppliers} />
 						</>
 					) : (
-						<p className={styles.empty}>
-							Выберите поставщиков в каталоге или подборке.
-						</p>
+						<p className={styles.empty}>Выберите поставщиков в каталоге.</p>
 					)}
 				</div>
 			</dialog>

@@ -2,7 +2,6 @@
 
 import { Button } from "@goulash/ui/components/button";
 import {
-	Bookmark,
 	ChartNoAxesCombined,
 	LayoutDashboard,
 	LayoutGrid,
@@ -10,21 +9,17 @@ import {
 } from "lucide-react";
 import styles from "./directory.module.css";
 
-export type DirectoryView = "overview" | "catalog" | "saved" | "forecast";
+export type DirectoryView = "overview" | "catalog" | "forecast";
 
 export function DirectoryHeader({
 	view,
-	savedCount,
 	onOverview,
 	onCatalog,
-	onSaved,
 	onForecast,
 }: {
 	view: DirectoryView;
-	savedCount: number;
 	onOverview: () => void;
 	onCatalog: () => void;
-	onSaved: () => void;
 	onForecast: () => void;
 }) {
 	return (
@@ -58,17 +53,6 @@ export function DirectoryHeader({
 						variant="ghost"
 					>
 						<LayoutGrid aria-hidden="true" data-icon="inline-start" /> Каталог
-					</Button>
-					<Button
-						aria-current={view === "saved" ? "page" : undefined}
-						className={styles.navButton}
-						onClick={onSaved}
-						variant="ghost"
-					>
-						<Bookmark aria-hidden="true" data-icon="inline-start" /> Подборка
-						{savedCount > 0 && (
-							<span className={styles.navCount}>{savedCount}</span>
-						)}
 					</Button>
 					<Button
 						aria-current={view === "forecast" ? "page" : undefined}

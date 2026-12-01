@@ -1,11 +1,7 @@
 import type { SupplierField } from "@goulash/api/suppliers/model";
 import type { ReactNode } from "react";
 
-import {
-	SupplierBookmark,
-	SupplierCompare,
-	SupplierSourceLink,
-} from "./supplier-actions";
+import { SupplierCompare, SupplierSourceLink } from "./supplier-actions";
 import type { SupplierEntryProps } from "./supplier-card";
 import { SupplierDetails } from "./supplier-details";
 import { SupplierFact, SupplierStatus } from "./supplier-facts";
@@ -69,7 +65,6 @@ export function SupplierCompactEntry({
 	compareState,
 	note,
 	onCompare,
-	saved,
 	supplier,
 	view,
 }: SupplierEntryProps & { view: CompactView }) {
@@ -96,14 +91,11 @@ export function SupplierCompactEntry({
 	);
 	const actions = (
 		<div className={styles.entryActions}>
-			<div className={styles.actionButtons}>
-				<SupplierCompare
-					onCompare={onCompare}
-					state={compareState}
-					supplier={supplier}
-				/>
-				<SupplierBookmark saved={saved} supplier={supplier} />
-			</div>
+			<SupplierCompare
+				onCompare={onCompare}
+				state={compareState}
+				supplier={supplier}
+			/>
 			<SupplierSourceLink supplier={supplier} />
 		</div>
 	);

@@ -18,10 +18,6 @@
 }
 
 .statusRow {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	justify-content: space-between;
 	margin-block-end: 8px;
 }
 
@@ -57,23 +53,6 @@
 
 .status[href]:hover {
 	text-decoration: underline;
-}
-
-.bookmark {
-	min-inline-size: 44px;
-	min-height: 44px;
-	color: var(--directory-green);
-	border-radius: 12px;
-}
-
-.bookmark svg {
-	inline-size: 19px;
-	block-size: 19px;
-}
-
-.bookmark[aria-pressed="true"] {
-	color: #294631;
-	background: #e6eede;
 }
 
 .name {
@@ -292,7 +271,7 @@
 
 @media (min-width: 760px) {
 	.cardHeader {
-		min-height: 150px;
+		min-height: 129px;
 	}
 }
 
