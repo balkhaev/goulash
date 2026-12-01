@@ -230,8 +230,18 @@
 	}
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
 	.brandName {
 		display: none;
+	}
+}
+
+@media (max-width: 360px) {
+	.navigation {
+		gap: 1px;
+	}
+	.navigation > button {
+		padding-inline: 3px;
+		font-size: 12px;
 	}
 }
