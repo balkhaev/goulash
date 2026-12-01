@@ -5,39 +5,45 @@ import {
 	CalendarClock,
 	PackageCheck,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import styles from "./forecast.module.css";
 import {
 	type ForecastInput,
 	type ForecastScenario,
 	formatWeight,
+	orderDelay,
 	type ScenarioId,
+	scenarioLabels,
+	scenarioSequence,
 } from "./forecast-model";
 
 const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 const kilograms = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });
-const sequence = ["low", "base", "high"] as const;
-const scenarioLabels: Record<ScenarioId, string> = {
-	base: "Базовый",
-	high: "Высокий расход",
-	low: "Низкий расход",
-};
-
-function orderTiming(plan: ForecastScenario) {
-	if (plan.orderKg === 0) {
+function orderTiming(plan: ForecastScenario, historical: boolean) {
+	const days = orderDelay(plan);
+	if (days === null) {
 		return "Запаса достаточно";
 	}
-	const days = Math.floor(plan.orderByDays ?? 0);
+	if (historical) {
+		return days > 0
+			? `+ ${format.format(days)} дн. от даты расчёта`
+			: "В дату расчёта";
+	}
 	return days > 0
 		? `Не позднее чем через ${format.format(days)} дн.`
 		: "Заказать сегодня";
 }
 
 export function ForecastResults({
+	actions,
+	historical,
 	input,
 	plans,
 	quote,
 	priceSource,
 }: {
+	actions?: ReactNode;
+	historical: boolean;
 	input: ForecastInput;
 	plans: Record<ScenarioId, ForecastScenario>;
 	quote?: SupplierPackQuote;
@@ -56,7 +62,10 @@ export function ForecastResults({
 				<div className={styles.baselineItem}>
 					<PackageCheck aria-hidden="true" size={18} />
 					<div>
-						<span>К заказу сегодня · базовый сценарий</span>
+						<span>
+							{historical ? "К заказу на дату расчёта" : "К заказу сегодня"} ·
+							базовый сценарий
+						</span>
 						<strong>{kilograms.format(base.orderKg)} кг</strong>
 						{base.packages === null || !quote ? null : (
 							<small>
@@ -70,7 +79,9 @@ export function ForecastResults({
 					<CalendarClock aria-hidden="true" size={18} />
 					<div>
 						<span>Крайний срок заказа</span>
-						<strong className={styles.timing}>{orderTiming(base)}</strong>
+						<strong className={styles.timing}>
+							{orderTiming(base, historical)}
+						</strong>
 						<small>
 							{format.format(input.leadDays)} дн. ожидания ·{" "}
 							{format.format(base.leadUsage)} кг расхода
@@ -89,7 +100,7 @@ export function ForecastResults({
 				</p>
 			) : null}
 			<div className={styles.scenarioList}>
-				{sequence.map((key) => {
+				{scenarioSequence.map((key) => {
 					const item = plans[key];
 					return (
 						<div
@@ -134,6 +145,7 @@ export function ForecastResults({
 					) : null}
 				</p>
 			) : null}
+			{actions}
 			<details className={styles.method}>
 				<summary>Как считается прогноз</summary>
 				<p>

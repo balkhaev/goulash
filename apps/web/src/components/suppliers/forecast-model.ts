@@ -1,6 +1,13 @@
 import type { SupplierPackQuote } from "@goulash/api/suppliers/model";
 
 export type ScenarioId = "low" | "base" | "high";
+
+export const scenarioSequence = ["low", "base", "high"] as const;
+export const scenarioLabels: Record<ScenarioId, string> = {
+	base: "Базовый",
+	high: "Высокий расход",
+	low: "Низкий расход",
+};
 export type ForecastField =
 	| "stock"
 	| "leadDays"
@@ -28,6 +35,10 @@ export interface ForecastScenario {
 	packages: number | null;
 	preDeliveryShortage: number;
 	weeklyUsage: number;
+}
+
+export function orderDelay(plan: ForecastScenario): number | null {
+	return plan.orderKg === 0 ? null : Math.floor(plan.orderByDays ?? 0);
 }
 
 const decimal = /^(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{1,3})?$/u;
