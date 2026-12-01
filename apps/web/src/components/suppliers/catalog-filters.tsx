@@ -2,25 +2,16 @@
 
 import {
 	categories,
-	regions,
 	type SupplierFilters,
+	supplierFilters,
 } from "@goulash/api/suppliers/model";
 import { Button } from "@goulash/ui/components/button";
-import {
-	Cherry,
-	ChevronDown,
-	Layers3,
-	MapPin,
-	Search,
-	Wheat,
-	X,
-} from "lucide-react";
+import { Cherry, Layers3, Search, Wheat, X } from "lucide-react";
 import { type ChangeEvent, useCallback } from "react";
-
 import styles from "./catalog.module.css";
+import { CatalogRegion } from "./catalog-region";
 
-const categoriesInOrder = ["flour", "yeast", "fillings"] as const;
-const regionsInOrder = ["moscow", "oblast"] as const;
+const categoriesInOrder = supplierFilters.shape.category.options;
 const categoryIcons = { fillings: Cherry, flour: Wheat, yeast: Layers3 };
 
 export function CatalogFilters({
@@ -47,14 +38,7 @@ export function CatalogFilters({
 	);
 
 	const changeRegion = useCallback(
-		(event: ChangeEvent<HTMLSelectElement>) => {
-			const region = regionsInOrder.find(
-				(option) => option === event.currentTarget.value
-			);
-			if (region) {
-				onChange({ ...filters, region });
-			}
-		},
+		(region: SupplierFilters["region"]) => onChange({ ...filters, region }),
 		[filters, onChange]
 	);
 
@@ -96,30 +80,11 @@ export function CatalogFilters({
 					})}
 				</div>
 			</fieldset>
-			<label className={styles.regionLabel} htmlFor="supplier-region">
-				<span className={styles.filterLabel}>Регион доставки</span>
-				<span className={styles.regionControl}>
-					<MapPin aria-hidden="true" className={styles.regionPin} size={17} />
-					<select
-						className={styles.regionSelect}
-						id="supplier-region"
-						name="region"
-						onChange={changeRegion}
-						value={filters.region}
-					>
-						{regionsInOrder.map((region) => (
-							<option key={region} value={region}>
-								{regions[region]}
-							</option>
-						))}
-					</select>
-					<ChevronDown
-						aria-hidden="true"
-						className={styles.regionChevron}
-						size={16}
-					/>
-				</span>
-			</label>
+			<CatalogRegion
+				id="supplier-region"
+				onChange={changeRegion}
+				region={filters.region}
+			/>
 			<div className={styles.queryGroup}>
 				<label className={styles.filterLabel} htmlFor="supplier-query">
 					Поиск по каталогу

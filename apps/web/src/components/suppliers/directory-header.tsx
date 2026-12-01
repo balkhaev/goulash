@@ -1,20 +1,28 @@
 "use client";
 
 import { Button } from "@goulash/ui/components/button";
-import { Bookmark, ChartNoAxesCombined, LayoutGrid, Wheat } from "lucide-react";
+import {
+	Bookmark,
+	ChartNoAxesCombined,
+	LayoutDashboard,
+	LayoutGrid,
+	Wheat,
+} from "lucide-react";
 import styles from "./directory.module.css";
 
-export type DirectoryView = "catalog" | "saved" | "forecast";
+export type DirectoryView = "overview" | "catalog" | "saved" | "forecast";
 
 export function DirectoryHeader({
 	view,
 	savedCount,
+	onOverview,
 	onCatalog,
 	onSaved,
 	onForecast,
 }: {
 	view: DirectoryView;
 	savedCount: number;
+	onOverview: () => void;
 	onCatalog: () => void;
 	onSaved: () => void;
 	onForecast: () => void;
@@ -23,9 +31,9 @@ export function DirectoryHeader({
 		<header className={styles.header}>
 			<div className={styles.headerContent}>
 				<Button
-					aria-label="Goulash, открыть каталог"
+					aria-label="Goulash, открыть обзор"
 					className={styles.brand}
-					onClick={onCatalog}
+					onClick={onOverview}
 					variant="ghost"
 				>
 					<span className={styles.brandIcon}>
@@ -33,7 +41,16 @@ export function DirectoryHeader({
 					</span>
 					<span className={styles.brandName}>Goulash</span>
 				</Button>
-				<nav aria-label="Разделы каталога" className={styles.navigation}>
+				<nav aria-label="Разделы сайта" className={styles.navigation}>
+					<Button
+						aria-current={view === "overview" ? "page" : undefined}
+						className={styles.navButton}
+						onClick={onOverview}
+						variant="ghost"
+					>
+						<LayoutDashboard aria-hidden="true" data-icon="inline-start" />{" "}
+						Обзор
+					</Button>
 					<Button
 						aria-current={view === "catalog" ? "page" : undefined}
 						className={styles.navButton}
