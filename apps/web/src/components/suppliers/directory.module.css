@@ -91,21 +91,6 @@
 	background: var(--directory-soft-green);
 }
 
-.navCount {
-	display: grid;
-	place-items: center;
-	min-inline-size: 19px;
-	block-size: 19px;
-	padding-inline: 3px;
-	margin-inline-start: 2px;
-	font-size: 11px;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
-	color: #30402c;
-	background: #dce5d2;
-	border-radius: 999px;
-}
-
 .content {
 	padding-block: 27px 61px;
 }
@@ -143,31 +128,6 @@
 
 .skipLink:focus-visible {
 	transform: translateY(0);
-}
-
-.saved {
-	padding-block-start: 17px;
-}
-
-.savedHeading {
-	margin-block-end: 24px;
-}
-
-.savedHeading p {
-	margin-block-start: 6px;
-	color: var(--directory-secondary);
-}
-
-.savedEmpty {
-	min-height: 285px;
-	background: var(--directory-paper);
-	border: 1px dashed #c8cdbb;
-	border-radius: 18px;
-}
-
-.emptyIcon {
-	color: var(--directory-green);
-	border-radius: 11px;
 }
 
 .action {
@@ -218,30 +178,14 @@
 	.navButton svg {
 		display: none;
 	}
-	.navCount {
-		margin-inline-start: 0;
-	}
-	.navigation > button {
-		padding-inline: 5px;
-	}
 	.grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
 	}
 }
 
-@media (max-width: 480px) {
+@media (max-width: 350px) {
 	.brandName {
 		display: none;
-	}
-}
-
-@media (max-width: 360px) {
-	.navigation {
-		gap: 1px;
-	}
-	.navigation > button {
-		padding-inline: 3px;
-		font-size: 12px;
 	}
 }

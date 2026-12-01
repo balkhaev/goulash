@@ -4,7 +4,6 @@ import type { Supplier, SupplierField } from "@goulash/api/suppliers/model";
 
 import {
 	type CompareButtonState,
-	SupplierBookmark,
 	SupplierCompare,
 	SupplierSourceLink,
 } from "./supplier-actions";
@@ -24,14 +23,12 @@ export interface SupplierEntryProps {
 	compareState: CompareButtonState;
 	note: string;
 	onCompare: (supplier: Supplier) => void;
-	saved: boolean;
 	supplier: Supplier;
 }
 
 export function SupplierCard({
 	supplier,
 	note,
-	saved,
 	compareState,
 	onCompare,
 }: SupplierEntryProps) {
@@ -48,7 +45,6 @@ export function SupplierCard({
 			<header className={styles.cardHeader}>
 				<div className={styles.statusRow}>
 					<SupplierStatus supplier={supplier} />
-					<SupplierBookmark saved={saved} supplier={supplier} />
 				</div>
 				<h3 className={styles.name}>{supplier.name}</h3>
 				<p className={styles.assortment}>

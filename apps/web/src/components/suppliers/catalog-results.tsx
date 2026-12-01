@@ -26,7 +26,7 @@ import { CatalogViewPicker } from "./catalog-view-picker";
 import directory from "./directory.module.css";
 import type { SupplierView } from "./supplier-compact";
 import { type ComparisonSelection, SupplierGrid } from "./supplier-grid";
-import type { useSupplierWorkspace } from "./supplier-workspace";
+import type { SupplierNotes } from "./supplier-workspace";
 
 const liveMessages: Record<LiveSearchResult["status"], string> = {
 	complete: "Дополнительных поставщиков по этим фильтрам не найдено.",
@@ -35,8 +35,6 @@ const liveMessages: Record<LiveSearchResult["status"], string> = {
 	limited: "Лимит живого поиска исчерпан. Попробуйте позже.",
 	links: "Поиск нашёл страницы. На них можно уточнить условия напрямую.",
 };
-
-type Workspace = ReturnType<typeof useSupplierWorkspace>;
 
 function sameFilters(
 	first: SupplierFilters | undefined,
@@ -105,12 +103,12 @@ function LiveResults({
 	result,
 	comparison,
 	view,
-	workspace,
+	notes,
 }: {
 	result: LiveSearchResult;
 	comparison: ComparisonSelection;
 	view: SupplierView;
-	workspace: Workspace;
+	notes: SupplierNotes;
 }) {
 	const fromMap = result.source === "osm";
 	const message =
@@ -151,9 +149,9 @@ function LiveResults({
 							? "Найденные на карте поставщики"
 							: "Найденные в интернете поставщики"
 					}
+					notes={notes}
 					suppliers={result.suppliers}
 					view={view}
-					workspace={workspace}
 				/>
 			</section>
 		);
@@ -191,14 +189,14 @@ export function CatalogResults({
 	initialSuppliers,
 	comparison,
 	query,
-	workspace,
+	notes,
 }: {
 	filters: SupplierFilters;
 	initialFilters: SupplierFilters;
 	initialSuppliers: Supplier[];
 	comparison: ComparisonSelection;
 	query: string;
-	workspace: Workspace;
+	notes: SupplierNotes;
 }) {
 	const [view, setView] = useState<SupplierView>("cards");
 	const trpc = useTRPC();
@@ -290,9 +288,9 @@ export function CatalogResults({
 				<SupplierGrid
 					comparison={comparison}
 					label={`Каталог поставщиков · ${categories[filters.category].label}`}
+					notes={notes}
 					suppliers={suppliers}
 					view={view}
-					workspace={workspace}
 				/>
 			) : null}
 			{searching ? (
@@ -308,9 +306,9 @@ export function CatalogResults({
 			{result ? (
 				<LiveResults
 					comparison={comparison}
+					notes={notes}
 					result={result}
 					view={view}
-					workspace={workspace}
 				/>
 			) : null}
 		</section>

@@ -11,10 +11,9 @@ import { DirectoryHeader, type DirectoryView } from "./directory-header";
 import { DirectoryOverview } from "./directory-overview";
 import { PurchaseForecast } from "./purchase-forecast";
 import type { RecommendedOffer } from "./recommended-offers";
-import { SavedSuppliers } from "./saved-suppliers";
 import { SupplierComparison } from "./supplier-comparison";
 import type { ComparisonSelection } from "./supplier-grid";
-import { useSupplierWorkspace } from "./supplier-workspace";
+import { useSupplierNotes } from "./supplier-workspace";
 
 const compareLimit = 3;
 
@@ -33,9 +32,7 @@ export function SupplierDirectory({
 	const [catalogOpened, setCatalogOpened] = useState(false);
 	const [compared, setCompared] = useState<Supplier[]>([]);
 	const catalogHeading = useRef<HTMLHeadingElement>(null);
-	const workspace = useSupplierWorkspace();
-	const saved = Object.values(workspace.saved);
-	const savedView = view === "saved";
+	const notes = useSupplierNotes();
 
 	const showOverview = useCallback(() => {
 		setView("overview");
@@ -44,10 +41,6 @@ export function SupplierDirectory({
 	const showCatalog = useCallback(() => {
 		setCatalogOpened(true);
 		setView("catalog");
-		window.scrollTo(0, 0);
-	}, []);
-	const showSaved = useCallback(() => {
-		setView("saved");
 		window.scrollTo(0, 0);
 	}, []);
 	const showForecast = useCallback(() => {
@@ -107,8 +100,6 @@ export function SupplierDirectory({
 				onCatalog={showCatalog}
 				onForecast={showForecast}
 				onOverview={showOverview}
-				onSaved={showSaved}
-				savedCount={saved.length}
 				view={view}
 			/>
 			<main
@@ -146,8 +137,8 @@ export function SupplierDirectory({
 							filters={filters}
 							initialFilters={initialFilters}
 							initialSuppliers={initialSuppliers}
+							notes={notes}
 							query={query}
-							workspace={workspace}
 						/>
 					</div>
 				) : null}
@@ -158,14 +149,6 @@ export function SupplierDirectory({
 					onFilters={changeFilters}
 					visible={view === "forecast"}
 				/>
-				{savedView ? (
-					<SavedSuppliers
-						comparison={comparison}
-						onCatalog={showCatalog}
-						suppliers={saved}
-						workspace={workspace}
-					/>
-				) : null}
 			</main>
 			<SupplierComparison
 				limit={compareLimit}

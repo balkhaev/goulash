@@ -11,7 +11,7 @@ import {
 	SupplierCompactResults,
 	type SupplierView,
 } from "./supplier-compact";
-import type { useSupplierWorkspace } from "./supplier-workspace";
+import type { SupplierNotes } from "./supplier-workspace";
 
 export interface ComparisonSelection {
 	items: Supplier[];
@@ -35,20 +35,19 @@ export function SupplierGrid({
 	comparison,
 	label = "Поставщики",
 	view = "cards",
-	workspace,
+	notes,
 }: {
 	suppliers: Supplier[];
 	comparison: ComparisonSelection;
 	label?: string;
 	view?: SupplierView;
-	workspace: ReturnType<typeof useSupplierWorkspace>;
+	notes: SupplierNotes;
 }) {
 	const entries = suppliers.map((supplier) => {
 		const props: SupplierEntryProps = {
 			compareState: compareState(supplier, comparison),
-			note: workspace.notes[supplier.id] ?? "",
+			note: notes[supplier.id] ?? "",
 			onCompare: comparison.toggle,
-			saved: Object.hasOwn(workspace.saved, supplier.id),
 			supplier,
 		};
 		const key = comparisonKey(supplier);

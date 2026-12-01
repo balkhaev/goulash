@@ -94,13 +94,6 @@
 	justify-items: start;
 }
 
-.actionButtons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	align-items: center;
-}
-
 .tableFrame {
 	max-inline-size: 100%;
 	overflow: auto;
@@ -141,7 +134,7 @@
 }
 
 .table thead th:last-child {
-	inline-size: 190px;
+	inline-size: 154px;
 }
 
 .table thead th[data-field="delivery"] {

@@ -1,15 +1,15 @@
 "use client";
 
-import type { Supplier } from "@goulash/api/suppliers/model";
 import { useMemo, useSyncExternalStore } from "react";
 
+export type SupplierNotes = Record<string, string>;
+
 interface Workspace {
-	notes: Record<string, string>;
-	saved: Record<string, Supplier>;
+	notes: SupplierNotes;
 }
 
 const storageKey = "goulash:suppliers:v1";
-const emptyWorkspace: Workspace = { notes: {}, saved: {} };
+const emptyNotes: SupplierNotes = {};
 const changed = new Event(storageKey);
 let fallback = "";
 let storageFailed = false;
@@ -37,23 +37,28 @@ function subscribe(listener: () => void) {
 function parse(raw: string): Workspace {
 	try {
 		const value = JSON.parse(raw) as Partial<Workspace> | null;
-		return {
-			notes: value?.notes ?? {},
-			saved: value?.saved ?? {},
-		};
+		// Keep any fields from earlier versions when writing notes.
+		return { ...value, notes: value?.notes ?? {} };
 	} catch {
-		return emptyWorkspace;
+		return { notes: {} };
 	}
 }
 
-export function useSupplierWorkspace() {
+export function useSupplierNotes() {
 	const snapshot = useSyncExternalStore(subscribe, readWorkspace, () => "");
-	return useMemo(() => parse(snapshot), [snapshot]);
+	return useMemo(
+		() => (snapshot ? parse(snapshot).notes : emptyNotes),
+		[snapshot]
+	);
 }
 
-function update(edit: (workspace: Workspace) => void) {
+export function saveNote(id: string, value: string) {
 	const workspace = parse(readWorkspace());
-	edit(workspace);
+	if (value) {
+		workspace.notes[id] = value;
+	} else {
+		delete workspace.notes[id];
+	}
 	fallback = JSON.stringify(workspace);
 	try {
 		window.localStorage.setItem(storageKey, fallback);
@@ -61,24 +66,4 @@ function update(edit: (workspace: Workspace) => void) {
 		storageFailed = true;
 	}
 	window.dispatchEvent(changed);
-}
-
-export function toggleSaved(supplier: Supplier) {
-	update(({ saved }) => {
-		if (Object.hasOwn(saved, supplier.id)) {
-			delete saved[supplier.id];
-			return;
-		}
-		saved[supplier.id] = supplier;
-	});
-}
-
-export function saveNote(id: string, value: string) {
-	update(({ notes }) => {
-		if (value) {
-			notes[id] = value;
-			return;
-		}
-		delete notes[id];
-	});
 }
