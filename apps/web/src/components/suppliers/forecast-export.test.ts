@@ -100,6 +100,7 @@ test("restores delivery terms and exports the tariff applied to each scenario", 
 		if (
 			!label ||
 			typeof label !== "object" ||
+			!("type" in label) ||
 			label.type !== String ||
 			row.length !== 9
 		) {
