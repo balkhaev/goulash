@@ -11,6 +11,7 @@ import { Button } from "@goulash/ui/components/button";
 import { Skeleton } from "@goulash/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+	ArrowDown,
 	Compass,
 	ExternalLink,
 	Info,
@@ -96,7 +97,11 @@ function LiveResults({
 
 	if (result.suppliers.length > 0) {
 		return (
-			<section aria-labelledby="live-heading" className={styles.liveResults}>
+			<section
+				aria-labelledby="live-heading"
+				className={styles.liveResults}
+				id="live-results"
+			>
 				<div className={styles.liveHeading}>
 					<span className={styles.liveIcon}>
 						<Compass aria-hidden="true" size={21} />
@@ -182,6 +187,7 @@ export function CatalogResults({
 	}, [refetch]);
 	const suppliers = catalog.data;
 	const result = currentLive ? live.data : undefined;
+	const found = result?.suppliers.length ?? 0;
 
 	return (
 		<section aria-labelledby="results-title" className={styles.results}>
@@ -213,6 +219,16 @@ export function CatalogResults({
 					{searching ? "Ищем…" : "Найти ещё"}
 				</Button>
 			</div>
+			{found > 0 && (
+				<div className={styles.resultNotice}>
+					<span role="status">
+						Найдено дополнительно: {pluralSuppliers(found)}
+					</span>
+					<a className={styles.resultJump} href="#live-results">
+						К результатам <ArrowDown aria-hidden="true" size={16} />
+					</a>
+				</div>
+			)}
 			{catalog.isFetching && !suppliers ? <CatalogLoading /> : null}
 			{catalog.isError ? (
 				<div className={styles.notice} role="alert">

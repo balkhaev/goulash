@@ -14,7 +14,7 @@
 	gap: 17px;
 	align-items: flex-start;
 	justify-content: center;
-	padding: clamp(26px, 4.5vw, 61px);
+	padding: clamp(26px, 4.5vw, 52px);
 }
 
 .heroTitle {
@@ -187,9 +187,37 @@
 	border-radius: 8px;
 }
 
+.resultNotice {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 5px 12px;
+	margin-block-end: 14px;
+	font-size: 13px;
+	color: var(--directory-green);
+	background: #eef0e5;
+	border: 1px solid #d5ddcc;
+	border-radius: 9px;
+}
+
+.resultJump {
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 5px;
+	align-items: center;
+	min-height: 44px;
+	font-weight: 650;
+}
+
+.resultJump:hover {
+	text-decoration: underline;
+}
+
 .liveResults {
 	padding-block-start: 24px;
 	margin-block-start: 35px;
+	scroll-margin-block-start: 94px;
 	border-block-start: 1px solid var(--directory-line);
 }
 

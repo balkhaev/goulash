@@ -58,7 +58,9 @@ export function SupplierFact({
 			rel="noreferrer noopener"
 			target="_blank"
 		>
-			{fact.value} <ExternalLink aria-hidden="true" size={12} />
+			{fact.value}
+			{"\u202f"}
+			<ExternalLink aria-hidden="true" size={12} />
 		</a>
 	);
 }
