@@ -221,8 +221,17 @@
 	.navCount {
 		margin-inline-start: 0;
 	}
+	.navigation > button {
+		padding-inline: 5px;
+	}
 	.grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
+	}
+}
+
+@media (max-width: 360px) {
+	.brandName {
+		display: none;
 	}
 }

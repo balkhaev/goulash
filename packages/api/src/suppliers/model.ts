@@ -49,11 +49,18 @@ export const sourceDocument = z.object({
 
 export type SourceDocument = z.infer<typeof sourceDocument>;
 
+export interface SupplierPackQuote {
+	kilograms: number;
+	label: string;
+	rubles: number;
+}
+
 export interface Supplier {
 	checkedAt: string;
 	facts: Partial<Record<SupplierField, { value: string; url: string }>>;
 	id: string;
 	name: string;
+	packQuote?: SupplierPackQuote;
 	region?: SupplierFilters["region"];
 	source?: "osm";
 	status: "verified" | "lead";
