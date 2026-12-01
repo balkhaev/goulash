@@ -1,0 +1,67 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SERVER_URL: https://goulash.balkhaev.com
+        INTERNAL_API_URL: http://server:3000
+    environment:
+      NEXT_PUBLIC_SERVER_URL: https://goulash.balkhaev.com
+      SERVER_URL: http://server:3000
+    expose:
+      - "3001"
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/trpc/healthCheck').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    command: ["sh", "-ec", "bun run --cwd /app/packages/db db:migrate:deploy && exec bun dist/index.mjs"]
+    environment:
+      BETTER_AUTH_SECRET: ${SERVICE_PASSWORD_64_AUTH}
+      BETTER_AUTH_URL: https://goulash.balkhaev.com
+      CORS_ORIGIN: https://goulash.balkhaev.com
+      DATABASE_URL: postgresql://goulash:${SERVICE_PASSWORD_64_POSTGRES}@postgres:5432/goulash
+      YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
+      YANDEX_SEARCH_API_KEY: ${YANDEX_SEARCH_API_KEY:-}
+      YANDEX_MODEL_API_KEY: ${YANDEX_MODEL_API_KEY:-}
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: goulash
+      POSTGRES_USER: goulash
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_POSTGRES}
+    volumes:
+      - goulash_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goulash -d goulash"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  goulash_postgres:

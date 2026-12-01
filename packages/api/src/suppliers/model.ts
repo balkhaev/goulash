@@ -1,0 +1,70 @@
+import { z } from "zod";
+
+export const categories = {
+	fillings: { label: "Начинки", search: "термостабильные начинки для выпечки" },
+	flour: { label: "Мука", search: "хлебопекарная мука" },
+	yeast: { label: "Дрожжи", search: "хлебопекарные дрожжи" },
+};
+
+export const regions = {
+	moscow: "Москва",
+	oblast: "Московская область",
+};
+
+export const supplierFilters = z.object({
+	category: z.enum(["flour", "yeast", "fillings"]),
+	region: z.enum(["moscow", "oblast"]),
+});
+
+export type SupplierFilters = z.infer<typeof supplierFilters>;
+
+export const fields = {
+	assortment: "Ассортимент",
+	city: "Город поставщика",
+	contact: "Контакт для заказа",
+	delivery: "Доставка",
+	documents: "Документы",
+	minimum: "Минимальный заказ",
+	packaging: "Фасовка",
+	price: "Цена из источника",
+};
+
+export type SupplierField = keyof typeof fields;
+
+export const fieldNames = Object.keys(fields) as SupplierField[];
+
+export const sourceUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+	const url = new URL(value);
+	return !(url.username || url.password);
+});
+
+export const sourceDocument = z.object({
+	text: z.string().trim().min(1).max(20_000),
+	title: z.string().trim().min(1).max(400),
+	url: sourceUrl,
+});
+
+export type SourceDocument = z.infer<typeof sourceDocument>;
+
+export interface Supplier {
+	checkedAt: string;
+	facts: Partial<Record<SupplierField, { value: string; url: string }>>;
+	id: string;
+	name: string;
+	status: "verified" | "lead";
+	url: string;
+}
+
+export type SearchLink = Pick<SourceDocument, "title" | "url">;
+
+export interface LiveSearchResult {
+	links: SearchLink[];
+	status: "complete" | "links" | "unavailable" | "limited" | "error";
+	suppliers: Supplier[];
+}
+
+const www = /^www\./;
+
+export function supplierDomain(url: string) {
+	return new URL(url).hostname.toLowerCase().replace(www, "");
+}

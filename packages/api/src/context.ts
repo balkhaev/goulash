@@ -1,7 +1,10 @@
 import type { Session } from "@goulash/auth";
 import type { Database } from "@goulash/db";
 
-export type Context = {
-  session: Session | null;
-  db: Database;
-};
+import type { createLiveSupplierSearch } from "./suppliers/live";
+
+export interface Context {
+	db: Database;
+	findMoreSuppliers: ReturnType<typeof createLiveSupplierSearch>;
+	session: Session | null;
+}
