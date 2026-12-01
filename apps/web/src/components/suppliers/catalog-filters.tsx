@@ -5,7 +5,16 @@ import {
 	regions,
 	type SupplierFilters,
 } from "@goulash/api/suppliers/model";
-import { Cherry, ChevronDown, Layers3, MapPin, Wheat } from "lucide-react";
+import { Button } from "@goulash/ui/components/button";
+import {
+	Cherry,
+	ChevronDown,
+	Layers3,
+	MapPin,
+	Search,
+	Wheat,
+	X,
+} from "lucide-react";
 import { type ChangeEvent, useCallback } from "react";
 
 import styles from "./catalog.module.css";
@@ -17,9 +26,13 @@ const categoryIcons = { fillings: Cherry, flour: Wheat, yeast: Layers3 };
 export function CatalogFilters({
 	filters,
 	onChange,
+	query,
+	onQueryChange,
 }: {
 	filters: SupplierFilters;
 	onChange: (filters: SupplierFilters) => void;
+	query: string;
+	onQueryChange: (query: string) => void;
 }) {
 	const changeCategory = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
@@ -45,8 +58,20 @@ export function CatalogFilters({
 		[filters, onChange]
 	);
 
+	const changeQuery = useCallback(
+		(event: ChangeEvent<HTMLInputElement>) => {
+			onQueryChange(event.currentTarget.value);
+		},
+		[onQueryChange]
+	);
+	const clearQuery = useCallback(() => onQueryChange(""), [onQueryChange]);
+
 	return (
-		<section aria-label="Фильтры каталога" className={styles.filters}>
+		<section
+			aria-label="Фильтры каталога"
+			className={styles.filters}
+			id="catalog-browser"
+		>
 			<fieldset className={styles.filterGroup}>
 				<legend className={styles.filterLabel}>Категория</legend>
 				<div className={styles.categoryOptions}>
@@ -95,6 +120,35 @@ export function CatalogFilters({
 					/>
 				</span>
 			</label>
+			<div className={styles.queryGroup}>
+				<label className={styles.filterLabel} htmlFor="supplier-query">
+					Поиск по каталогу
+				</label>
+				<div className={styles.queryControl}>
+					<Search aria-hidden="true" size={17} />
+					<input
+						autoComplete="off"
+						className={styles.queryInput}
+						id="supplier-query"
+						maxLength={100}
+						onChange={changeQuery}
+						placeholder="Поставщик или товар"
+						type="text"
+						value={query}
+					/>
+					{query.length > 0 && (
+						<Button
+							aria-label="Очистить поиск"
+							className={styles.queryClear}
+							onClick={clearQuery}
+							size="icon"
+							variant="ghost"
+						>
+							<X aria-hidden="true" />
+						</Button>
+					)}
+				</div>
+			</div>
 		</section>
 	);
 }

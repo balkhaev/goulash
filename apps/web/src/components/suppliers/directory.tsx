@@ -1,24 +1,16 @@
 "use client";
 
 import type { Supplier, SupplierFilters } from "@goulash/api/suppliers/model";
-import { Button } from "@goulash/ui/components/button";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@goulash/ui/components/empty";
-import { Bookmark, Columns3 } from "lucide-react";
 import { type ReactNode, useCallback, useState } from "react";
 
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogResults } from "./catalog-results";
+import { comparisonKey } from "./comparison-key";
 import styles from "./directory.module.css";
 import { DirectoryHeader } from "./directory-header";
+import { SavedSuppliers } from "./saved-suppliers";
 import { SupplierComparison } from "./supplier-comparison";
-import { type ComparisonSelection, SupplierGrid } from "./supplier-grid";
+import type { ComparisonSelection } from "./supplier-grid";
 import { useSupplierWorkspace } from "./supplier-workspace";
 
 const compareLimit = 3;
@@ -33,6 +25,7 @@ export function SupplierDirectory({
 	initialSuppliers: Supplier[];
 }) {
 	const [filters, setFilters] = useState(initialFilters);
+	const [query, setQuery] = useState("");
 	const [view, setView] = useState<"catalog" | "saved">("catalog");
 	const [compared, setCompared] = useState<Supplier[]>([]);
 	const workspace = useSupplierWorkspace();
@@ -47,18 +40,27 @@ export function SupplierDirectory({
 		setView("saved");
 		window.scrollTo(0, 0);
 	}, []);
+	const changeFilters = useCallback(
+		(next: SupplierFilters) => {
+			if (next.category !== filters.category) {
+				setQuery("");
+			}
+			setFilters(next);
+		},
+		[filters.category]
+	);
 
 	const toggleCompare = useCallback((supplier: Supplier) => {
+		const key = comparisonKey(supplier);
 		setCompared((previous) => {
-			if (previous.some((item) => item.id === supplier.id)) {
-				return previous.filter((item) => item.id !== supplier.id);
+			if (previous.some((item) => comparisonKey(item) === key)) {
+				return previous.filter((item) => comparisonKey(item) !== key);
 			}
 			return previous.length < compareLimit
 				? [...previous, supplier]
 				: previous;
 		});
 	}, []);
-
 	const comparison: ComparisonSelection = {
 		items: compared,
 		limit: compareLimit,
@@ -75,71 +77,44 @@ export function SupplierDirectory({
 				onSaved={showSaved}
 				savedCount={saved.length}
 				savedView={savedView}
+			/>
+			<main
+				className={styles.content}
+				data-comparing={compared.length > 0}
+				id="directory-content"
+				tabIndex={-1}
 			>
-				{compared.length > 0 && (
-					<a
-						aria-label={`Сравнить поставщиков: ${compared.length} из ${compareLimit}`}
-						className={styles.compareLink}
-						href="#comparison"
-					>
-						<Columns3 aria-hidden="true" size={17} />
-						<span className={styles.compareLabel}>Сравнить</span>
-						<span>
-							{compared.length}/{compareLimit}
-						</span>
-					</a>
-				)}
-			</DirectoryHeader>
-			<main className={styles.content} id="directory-content">
 				<div hidden={savedView}>
 					{children}
-					<CatalogFilters filters={filters} onChange={setFilters} />
+					<CatalogFilters
+						filters={filters}
+						onChange={changeFilters}
+						onQueryChange={setQuery}
+						query={query}
+					/>
 					<CatalogResults
 						comparison={comparison}
 						filters={filters}
 						initialFilters={initialFilters}
 						initialSuppliers={initialSuppliers}
+						query={query}
 						workspace={workspace}
 					/>
 				</div>
-				{savedView && (
-					<section aria-labelledby="saved-title" className={styles.saved}>
-						<div className={styles.savedHeading}>
-							<h1 className={styles.displayTitle} id="saved-title">
-								Моя подборка
-							</h1>
-							<p>Условия на момент сохранения и ваши заметки.</p>
-						</div>
-						{saved.length > 0 ? (
-							<SupplierGrid
-								comparison={comparison}
-								suppliers={saved}
-								workspace={workspace}
-							/>
-						) : (
-							<Empty className={styles.savedEmpty}>
-								<EmptyHeader>
-									<EmptyMedia className={styles.emptyIcon} variant="icon">
-										<Bookmark aria-hidden="true" />
-									</EmptyMedia>
-									<EmptyTitle>В подборке пока пусто</EmptyTitle>
-									<EmptyDescription>
-										Нажмите на закладку в карточке, чтобы сохранить поставщика.
-									</EmptyDescription>
-								</EmptyHeader>
-								<EmptyContent>
-									<Button className={styles.action} onClick={showCatalog}>
-										Открыть каталог
-									</Button>
-								</EmptyContent>
-							</Empty>
-						)}
-					</section>
-				)}
-				{compared.length > 0 && (
-					<SupplierComparison onRemove={toggleCompare} suppliers={compared} />
-				)}
+				{savedView ? (
+					<SavedSuppliers
+						comparison={comparison}
+						onCatalog={showCatalog}
+						suppliers={saved}
+						workspace={workspace}
+					/>
+				) : null}
 			</main>
+			<SupplierComparison
+				limit={compareLimit}
+				onRemove={toggleCompare}
+				suppliers={compared}
+			/>
 		</div>
 	);
 }
