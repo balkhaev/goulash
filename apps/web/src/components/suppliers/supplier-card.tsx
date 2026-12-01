@@ -43,9 +43,7 @@ export function SupplierCard({
 			data-selected={compareState === "selected"}
 		>
 			<header className={styles.cardHeader}>
-				<div className={styles.statusRow}>
-					<SupplierStatus supplier={supplier} />
-				</div>
+				<SupplierStatus supplier={supplier} />
 				<h3 className={styles.name}>{supplier.name}</h3>
 				<p className={styles.assortment}>
 					{supplier.facts.assortment ? (
@@ -58,15 +56,17 @@ export function SupplierCard({
 			<div className={styles.cardBody}>
 				{fromMap ? null : <OfferOverview supplier={supplier} />}
 				<FactRows names={names} supplier={supplier} />
-				<SupplierDetails note={note} supplier={supplier} />
 			</div>
 			<footer className={styles.cardFooter}>
-				<SupplierSourceLink supplier={supplier} />
-				<SupplierCompare
-					onCompare={onCompare}
-					state={compareState}
-					supplier={supplier}
-				/>
+				<SupplierDetails note={note} supplier={supplier} />
+				<div className={styles.cardActions}>
+					<SupplierSourceLink supplier={supplier} />
+					<SupplierCompare
+						onCompare={onCompare}
+						state={compareState}
+						supplier={supplier}
+					/>
+				</div>
 			</footer>
 		</article>
 	);
