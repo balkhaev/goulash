@@ -24,6 +24,9 @@
 }
 
 .header {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 2;
 	background: var(--directory-paper);
 	border-block-end: 1px solid var(--directory-line);
 }
@@ -104,7 +107,7 @@
 }
 
 .content {
-	padding-block: 27px 112px;
+	padding-block: 27px 61px;
 }
 
 .displayTitle {
@@ -170,41 +173,28 @@
 	border-radius: 8px;
 }
 
-.comparisonDock {
-	position: fixed;
-	inset-block-end: max(14px, env(safe-area-inset-bottom));
-	inset-inline-end: max(16px, calc((100% - 1200px) / 2));
-	z-index: 2;
-	display: flex;
-	gap: 12px;
-	align-items: center;
-	padding: 7px 7px 7px 14px;
-	color: #fff;
-	background: var(--directory-green);
-	border: 1px solid #536350;
-	border-radius: 12px;
-	box-shadow: 0 8px 26px #23342433;
-}
-
-.dockCount,
-.dockLink {
+.compareLink {
 	display: inline-flex;
 	gap: 7px;
 	align-items: center;
 	min-height: 44px;
-	font-size: 14px;
-	font-weight: 600;
+	padding-inline: 10px;
+	font-size: 13px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+	white-space: nowrap;
+	background: var(--directory-green);
+	border-radius: 8px;
 }
 
-.dockLink {
-	padding-inline: 12px 9px;
-	color: #27382b;
-	background: #e9ebd4;
-	border-radius: 7px;
+.compareLink:hover {
+	background: #465e45;
 }
 
-.dockLink:hover {
-	background: #f5f2dd;
+.compareLink:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
 }
 
 @media (max-width: 1030px) {
@@ -248,11 +238,29 @@
 	.navButton svg {
 		display: none;
 	}
+	.compareLink {
+		gap: 4px;
+		padding-inline: 8px;
+		font-size: 12px;
+	}
+	.compareLabel {
+		display: none;
+	}
 	.navCount {
 		margin-inline-start: 0;
 	}
 	.grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
+	}
+}
+
+@media (max-width: 360px) {
+	.navButton {
+		min-width: 40px;
+		font-size: 0;
+	}
+	.navButton svg {
+		display: block;
 	}
 }

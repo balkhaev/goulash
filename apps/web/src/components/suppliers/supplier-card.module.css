@@ -17,7 +17,7 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: flex-start;
-	min-height: 151px;
+	min-height: 161px;
 	padding: 14px 17px 15px;
 	border-block-end: 1px solid var(--directory-line);
 }
@@ -103,7 +103,7 @@
 
 .factRow {
 	display: grid;
-	grid-template-columns: minmax(0, 98px) minmax(0, 1fr);
+	grid-template-columns: minmax(0, 94px) minmax(0, 1fr);
 	gap: 12px;
 	align-items: baseline;
 	min-height: 41px;

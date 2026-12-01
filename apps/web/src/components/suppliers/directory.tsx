@@ -10,7 +10,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@goulash/ui/components/empty";
-import { Bookmark, ChevronRight, Columns3 } from "lucide-react";
+import { Bookmark, Columns3 } from "lucide-react";
 import { type ReactNode, useCallback, useState } from "react";
 
 import { CatalogFilters } from "./catalog-filters";
@@ -39,8 +39,14 @@ export function SupplierDirectory({
 	const saved = Object.values(workspace.saved);
 	const savedView = view === "saved";
 
-	const showCatalog = useCallback(() => setView("catalog"), []);
-	const showSaved = useCallback(() => setView("saved"), []);
+	const showCatalog = useCallback(() => {
+		setView("catalog");
+		window.scrollTo(0, 0);
+	}, []);
+	const showSaved = useCallback(() => {
+		setView("saved");
+		window.scrollTo(0, 0);
+	}, []);
 
 	const toggleCompare = useCallback((supplier: Supplier) => {
 		setCompared((previous) => {
@@ -69,7 +75,21 @@ export function SupplierDirectory({
 				onSaved={showSaved}
 				savedCount={saved.length}
 				savedView={savedView}
-			/>
+			>
+				{compared.length > 0 && (
+					<a
+						aria-label={`Сравнить поставщиков: ${compared.length} из ${compareLimit}`}
+						className={styles.compareLink}
+						href="#comparison"
+					>
+						<Columns3 aria-hidden="true" size={17} />
+						<span className={styles.compareLabel}>Сравнить</span>
+						<span>
+							{compared.length}/{compareLimit}
+						</span>
+					</a>
+				)}
+			</DirectoryHeader>
 			<main className={styles.content} id="directory-content">
 				<div hidden={savedView}>
 					{children}
@@ -120,20 +140,6 @@ export function SupplierDirectory({
 					<SupplierComparison onRemove={toggleCompare} suppliers={compared} />
 				)}
 			</main>
-			{compared.length > 0 && (
-				<aside
-					aria-label="Выбрано для сравнения"
-					className={styles.comparisonDock}
-				>
-					<span className={styles.dockCount}>
-						<Columns3 aria-hidden="true" size={18} /> {compared.length} из{" "}
-						{compareLimit}
-					</span>
-					<a className={styles.dockLink} href="#comparison">
-						Сравнить <ChevronRight aria-hidden="true" size={16} />
-					</a>
-				</aside>
-			)}
 		</div>
 	);
 }

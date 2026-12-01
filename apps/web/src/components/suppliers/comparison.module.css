@@ -1,7 +1,7 @@
 .comparison {
 	padding-block-start: 21px;
 	margin-block-start: 34px;
-	scroll-margin-block-start: 18px;
+	scroll-margin-block-start: 94px;
 	border-block-start: 1px solid var(--directory-line);
 }
 
@@ -44,6 +44,7 @@
 	font-size: 13px;
 	font-weight: 650;
 	color: #394536;
+	text-align: start;
 	background: #eef0e5;
 	border-inline-end: 1px solid var(--directory-line);
 }
@@ -56,6 +57,7 @@
 	min-width: 205px;
 	padding: 9px 13px 12px;
 	vertical-align: top;
+	text-align: start;
 	background: #f2f4eb;
 	border-inline-end: 1px solid var(--directory-line);
 }
@@ -118,9 +120,10 @@
 		min-width: 112px;
 		max-width: 112px;
 		padding-inline: 8px;
+		text-align: start;
 	}
 	.supplierColumn {
-		min-width: 169px;
+		min-width: 188px;
 	}
 	.cell,
 	.supplierColumn {
