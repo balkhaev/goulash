@@ -55,8 +55,15 @@ export interface SupplierPackQuote {
 	rubles: number;
 }
 
+export interface SupplierDeliveryPolicy {
+	freeRouteFromRubles?: number;
+	minimumKilograms?: number;
+	minimumRubles?: number;
+}
+
 export interface Supplier {
 	checkedAt: string;
+	deliveryPolicy?: SupplierDeliveryPolicy;
 	facts: Partial<Record<SupplierField, { value: string; url: string }>>;
 	id: string;
 	name: string;

@@ -3,6 +3,7 @@ import type { SupplierFilters } from "@goulash/api/suppliers/model";
 import { Golos_Text, Lora } from "next/font/google";
 
 import { SupplierDirectory } from "@/components/suppliers/directory";
+import { listPurchaseOffers } from "@/components/suppliers/market/purchase-offers";
 import { listRecommendedOffers } from "@/components/suppliers/recommended-offers";
 
 const sans = Golos_Text({
@@ -26,6 +27,10 @@ export default function Home() {
 			<SupplierDirectory
 				initialFilters={initialFilters}
 				initialSuppliers={listSuppliers(initialFilters)}
+				purchaseOffers={{
+					moscow: listPurchaseOffers("moscow"),
+					oblast: listPurchaseOffers("oblast"),
+				}}
 				recommendations={{
 					moscow: listRecommendedOffers("moscow"),
 					oblast: listRecommendedOffers("oblast"),

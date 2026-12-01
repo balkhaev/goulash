@@ -38,13 +38,32 @@
 	color: #e0e7d8;
 }
 
+.heroActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px 14px;
+	align-items: center;
+	margin-block-start: 4px;
+}
+
+.heroLink {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	min-height: 44px;
+	font-size: 13px;
+	font-weight: 650;
+	color: #f1f3eb;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
 .heroAction {
 	display: inline-flex;
 	gap: 9px;
 	align-items: center;
 	min-height: 44px;
 	padding-inline: 13px;
-	margin-block-start: 4px;
 	font-size: 13px;
 	font-weight: 670;
 	color: #2b4231;
@@ -56,7 +75,8 @@
 	background: #dce8d4;
 }
 
-.heroAction:focus-visible {
+.heroAction:focus-visible,
+.heroLink:focus-visible {
 	outline: 2px solid #fef8e8;
 	outline-offset: 3px;
 }
