@@ -1,4 +1,22 @@
-# goulash
+# Goulash
+
+Goulash помогает закупщику пекарни найти поставщиков муки, дрожжей и термостабильных начинок с доставкой в Москву или Московскую область.
+
+[Демо](https://goulash.balkhaev.com) · [Репозиторий](https://github.com/balkhaev/goulash)
+
+Выберите категорию и регион. Откройте «Контакты и детали» или добавьте до трёх карточек в сравнение. Для каждого опубликованного условия есть ссылка на источник. Подборка и заметки хранятся в текущем браузере.
+
+## Откуда берутся данные
+
+Стартовый каталог проверен по сайтам поставщиков и работает без ключей. «Найти ещё» обращается к Yandex Search API за страницами и фрагментами, затем Yandex AI Studio извлекает из них значения. Сервер сверяет цитаты с исходным текстом и помечает карточки как требующие проверки. Если извлечение недоступно, остаются ссылки на найденные страницы. Результаты кешируются на 24 часа, число обращений ограничено на стороне API.
+
+Для подготовки новых карточек создайте локальный JSON-массив объектов с полями `title`, `url` и `text`, затем запустите `bun run suppliers:extract путь-к-файлу.json`. Команда выводит черновики для ручной проверки источников, условий и зоны доставки.
+
+## Выпуск
+
+Coolify разворачивает ветку `main` по файлу `docker-compose.prod.yml` и направляет HTTPS-трафик на сервис `web`, порт `3001`. Compose создаёт внутреннюю сеть для API и Postgres. При запуске сервер применяет миграции к базе. Coolify генерирует пароль базы и секрет сессии из переменных `SERVICE_PASSWORD_64_POSTGRES` и `SERVICE_PASSWORD_64_AUTH`.
+
+Для живого поиска задайте переменные времени выполнения `YANDEX_FOLDER_ID`, `YANDEX_SEARCH_API_KEY` и `YANDEX_MODEL_API_KEY` в Coolify. Для локальной проверки их можно добавить в игнорируемый `apps/server/.env`. Ключ поиска должен иметь область `yc.search-api.execute`, ключ модели — `yc.ai.foundationModels.execute`.
 
 This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines Next.js, Hono, TRPC, and more.
 
@@ -44,8 +62,8 @@ Then, run the development server:
 bun run dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3029](http://localhost:3029) in your browser to see the web application.
+The API is running at [http://localhost:3028](http://localhost:3028).
 
 ## UI Customization
 

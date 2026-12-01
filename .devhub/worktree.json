@@ -1,11 +1,8 @@
 {
-  "checks": [
-    "bun run check-types",
-    "bun run build"
-  ],
+  "checks": ["bun run check-types", "bun run build"],
   "mode": "mvp",
   "releaseBranch": "main",
-  "remote": null,
+  "remote": "origin",
   "stageBranch": "stage",
   "version": 1,
   "worktreeRoot": "F:/worktrees/goulash"
