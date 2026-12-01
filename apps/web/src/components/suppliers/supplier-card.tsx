@@ -2,6 +2,7 @@
 
 import {
 	fields,
+	regions,
 	type Supplier,
 	type SupplierField,
 } from "@goulash/api/suppliers/model";
@@ -23,19 +24,15 @@ import { type ChangeEvent, useCallback, useId } from "react";
 import styles from "./supplier-card.module.css";
 import { saveNote, toggleSaved } from "./supplier-workspace";
 
-const summaryFields: SupplierField[] = ["delivery", "minimum", "price"];
-const supplierDetailFields: SupplierField[] = [
-	"contact",
-	"city",
+const summaryFields: SupplierField[] = [
+	"delivery",
+	"minimum",
+	"price",
 	"packaging",
-	"documents",
 ];
-const mapDetailFields: SupplierField[] = [
-	"contact",
-	"city",
-	"address",
-	"website",
-];
+const mapSummaryFields: SupplierField[] = ["city", "address"];
+const supplierDetailFields: SupplierField[] = ["contact", "city", "documents"];
+const mapDetailFields: SupplierField[] = ["contact", "website"];
 const unknown = "Уточнить у поставщика";
 
 export function SupplierFact({
@@ -103,7 +100,7 @@ export function SupplierStatus({ supplier }: { supplier: Supplier }) {
 	if (supplier.status === "verified") {
 		return (
 			<span className={styles.status} data-kind="verified">
-				<ShieldCheck aria-hidden="true" size={14} /> Источник проверен
+				<ShieldCheck aria-hidden="true" size={14} /> Сверено с сайтом
 			</span>
 		);
 	}
@@ -157,8 +154,9 @@ function SupplierDetails({
 					value={note}
 				/>
 				<p className={styles.checkedDate}>
-					{supplier.status === "verified" ? "Проверено" : "Данные от"}{" "}
+					{supplier.status === "verified" ? "Сверено" : "Получено"}{" "}
 					<time dateTime={supplier.checkedAt}>{day}</time>
+					{supplier.region ? ` · ${regions[supplier.region]}` : ""}
 				</p>
 			</div>
 		</details>
@@ -190,7 +188,9 @@ export function SupplierCard({
 		? `Убрать из подборки: ${supplier.name}`
 		: `В подборку: ${supplier.name}`;
 	const selected = compareState === "selected";
-	const missingAssortment = fromMap ? "Возможный поставщик" : unknown;
+	const visibleSummary = fromMap
+		? mapSummaryFields.filter((field) => supplier.facts[field])
+		: summaryFields;
 
 	return (
 		<article className={styles.card} data-selected={selected}>
@@ -214,11 +214,17 @@ export function SupplierCard({
 				</div>
 				<h3 className={styles.name}>{supplier.name}</h3>
 				<p className={styles.assortment}>
-					{supplier.facts.assortment?.value ?? missingAssortment}
+					{supplier.facts.assortment ? (
+						<SupplierFact field="assortment" supplier={supplier} />
+					) : (
+						"Возможный поставщик"
+					)}
 				</p>
 			</div>
 			<div className={styles.cardBody}>
-				<FactList names={summaryFields} supplier={supplier} />
+				{visibleSummary.length > 0 && (
+					<FactList names={visibleSummary} supplier={supplier} />
+				)}
 				<SupplierDetails note={note} supplier={supplier} />
 			</div>
 			<footer className={styles.cardFooter}>

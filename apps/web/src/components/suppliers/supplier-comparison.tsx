@@ -2,6 +2,7 @@
 
 import {
 	fields,
+	regions,
 	type Supplier,
 	type SupplierField,
 } from "@goulash/api/suppliers/model";
@@ -57,6 +58,9 @@ function SupplierColumn({
 				</Button>
 			</div>
 			<SupplierStatus supplier={supplier} />
+			{supplier.region ? (
+				<p className={styles.supplierRegion}>{regions[supplier.region]}</p>
+			) : null}
 		</th>
 	);
 }

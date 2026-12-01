@@ -35,14 +35,6 @@ const liveMessages: Record<LiveSearchResult["status"], string> = {
 	links: "Поиск нашёл страницы. На них можно уточнить условия напрямую.",
 };
 
-const mapNotes = {
-	reference:
-		"Поиск по всему региону не ответил. Показываем известные объекты с карты.",
-	region: "Организации из OpenStreetMap в выбранном регионе.",
-	snapshot:
-		"OpenStreetMap не ответил. Показываем сохранённые сведения об объектах с карты.",
-};
-
 type Workspace = ReturnType<typeof useSupplierWorkspace>;
 
 function sameFilters(
@@ -94,6 +86,14 @@ function LiveResults({
 	workspace: Workspace;
 }) {
 	const fromMap = result.source === "osm";
+	const message =
+		fromMap && result.status === "complete"
+			? "В OpenStreetMap не нашлось организаций с признаками нужного ассортимента."
+			: liveMessages[result.status];
+	const mapNotice =
+		result.mapScope === "snapshot"
+			? "Поиск по региону недоступен. Адрес сохранён из OpenStreetMap, товар есть в каталоге сети. Наличие в магазине уточните у продавца."
+			: "В данных OpenStreetMap есть признаки нужного ассортимента. Наличие товара и доставку уточните у продавца.";
 
 	if (result.suppliers.length > 0) {
 		return (
@@ -112,7 +112,7 @@ function LiveResults({
 						</h2>
 						<p>
 							{fromMap
-								? `${mapNotes[result.mapScope ?? "region"]} Уточните ассортимент и доставку у продавца.`
+								? mapNotice
 								: "Сведения извлечены из фрагментов страниц. Проверьте условия на сайте поставщика."}
 						</p>
 					</div>
@@ -130,9 +130,7 @@ function LiveResults({
 		<div className={styles.liveResults}>
 			<p className={styles.notice} role="status">
 				<Info aria-hidden="true" size={18} />
-				{fromMap && result.status === "complete"
-					? "На карте пока нет подходящих организаций по этим фильтрам."
-					: liveMessages[result.status]}
+				{message}
 			</p>
 			{result.links.length > 0 && (
 				<ul className={styles.searchLinks}>
@@ -194,7 +192,7 @@ export function CatalogResults({
 			<div className={styles.resultsHeader}>
 				<div className={styles.sectionTitleBlock}>
 					<h2 className={directory.displayTitle} id="results-title">
-						Проверенные поставщики
+						Поставщики по данным их сайтов
 					</h2>
 					<p>
 						{regions[filters.region]} · {categories[filters.category].label}

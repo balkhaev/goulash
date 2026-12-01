@@ -13,15 +13,76 @@ const userAgent =
 	"Goulash-Supplier-Directory/1.0 (+https://goulash.balkhaev.com)";
 const regions = { moscow: 3_600_102_269, oblast: 3_600_051_490 };
 
-const productWords = {
-	fillings: /начинк|конфитюр|кондитерск.{0,8}ингредиент|bakery ingredients/iu,
-	flour: /мукомол|мелькомбин|хлебопродукт|\bflour\b|мука|муки/iu,
-	yeast: /дрожж|lesaffre|лесаффр|саф-нева|\byeast\b/iu,
+// Store addresses: © OpenStreetMap contributors (ODbL), cross-checked against METRO's store directory.
+const referenceStores = {
+	moscow: {
+		address: "Дмитровское шоссе, 165Б",
+		city: "Москва",
+		id: 22_882_470,
+	},
+	oblast: {
+		address: "Торгово-Промышленная улица, 5",
+		city: "Чёрная Грязь",
+		id: 89_279_705,
+	},
 };
-const foodWholesale = /^(food|supermarket|groceries)$/iu;
-const namedFoodWholesaler =
-	/^(metro( cash & carry)?|selgros( cash & carry)?)$/iu;
-const businessSuffix = /[\s\p{P}]+/gu;
+const referenceProducts = {
+	fillings: {
+		url: "https://online.metro-cc.ru/products/nachinka-termostabilnaya-metro-chef-s-aromatom-klubniki-1300-g",
+		value:
+			"В каталоге сети: термостабильная клубничная начинка METRO Chef, 1,3 кг",
+	},
+	flour: {
+		url: "https://online.metro-cc.ru/products/10kg-metro-chef-pshenichnaya-hlebopek-v-s",
+		value: "В каталоге сети: хлебопекарная мука METRO Chef, высший сорт, 10 кг",
+	},
+	yeast: {
+		url: "https://online.metro-cc.ru/products/drozhzhi-suhie-saf-instant-500g",
+		value:
+			"В каталоге сети: сухие дрожжи Saf-Instant с красной этикеткой, 500 г",
+	},
+};
+
+function referenceSupplier({ category, region }: SupplierFilters): Supplier {
+	const { id, address, city } = referenceStores[region];
+	const url = `https://www.openstreetmap.org/way/${id}`;
+	return {
+		checkedAt: "2026-12-01",
+		facts: {
+			address: { url, value: address },
+			assortment: referenceProducts[category],
+			city: { url, value: city },
+			contact: {
+				url: "https://metro-cc.ru/for-business",
+				value: "8 (800) 700-10-22, линия для бизнеса",
+			},
+		},
+		id: `osm-way-${id}`,
+		name: "METRO",
+		region,
+		source: "osm",
+		status: "lead",
+		url,
+	};
+}
+
+const productWords = {
+	fillings:
+		/термостабил.{0,12}начинк|начинк.{0,12}термостабил|начинк.{0,12}для (выпечк|хлебопечен)|bake.stable fillings/iu,
+	flour:
+		/мукомол|мелькомбин|хлебопродукт|(?:^|[^\p{L}])мук[аиу](?:$|[^\p{L}])|\bflour\b/iu,
+	yeast: /дрожж|lesaffre|лесаффр|саф[- ]нева|\byeast\b/iu,
+};
+const queryWords = {
+	fillings: "термостабил|начинк|bake.stable",
+	flour: "мукомол|мелькомбин|хлебопродукт|мука|муки|flour",
+	yeast: "дрожж|lesaffre|лесаффр|саф.нева|yeast",
+};
+const legalForm = /^(?:(?:ооо|ао|пао|зао|ип)\s+)+/iu;
+const businessPunctuation = /[\s\p{P}]+/gu;
+const inactive = /^(abandoned|disused|demolished|proposed|construction):/u;
+const inactiveValues =
+	/^(abandoned|disused|demolished|proposed|construction|vacant|closed)$/u;
 
 const elementSchema = z.object({
 	id: z.number().int().positive(),
@@ -37,88 +98,27 @@ const responseSchema = z.object({
 type OsmElement = z.infer<typeof elementSchema>;
 type Tags = NonNullable<OsmElement["tags"]>;
 
-// Selected OpenStreetMap objects checked on 2026-12-01, © OpenStreetMap contributors (ODbL).
-const referenceLocations: Record<SupplierFilters["region"], OsmElement[]> = {
-	moscow: [
-		{
-			id: 22_882_470,
-			tags: {
-				"addr:city": "Москва",
-				"addr:housenumber": "165Б",
-				"addr:street": "Дмитровское шоссе",
-				"contact:phone": "+7 495 5021004",
-				"contact:website": "https://online.metro-cc.ru",
-				name: "METRO",
-				shop: "wholesale",
-			},
-			type: "way",
-		},
-	],
-	oblast: [
-		{
-			id: 89_279_705,
-			tags: {
-				"addr:city": "Чёрная Грязь",
-				"addr:housenumber": "5",
-				"addr:street": "Торгово-Промышленная улица",
-				"contact:phone": "+7 495 9261900",
-				"contact:website": "https://online.metro-cc.ru",
-				name: "METRO",
-				shop: "wholesale",
-			},
-			type: "way",
-		},
-		{
-			id: 89_147_370,
-			tags: {
-				"addr:housenumber": "вл3 с1",
-				"addr:street": "Автомобильный проезд",
-				"contact:phone": "+7 495 2800793",
-				"contact:website": "https://www.selgros.ru/",
-				name: "Зельгрос",
-				shop: "wholesale",
-				wholesale: "supermarket",
-			},
-			type: "way",
-		},
-	],
-};
-
-function queryFor(region: SupplierFilters["region"]) {
+function queryFor({ category, region }: SupplierFilters) {
+	const words = queryWords[category];
+	const flourMills =
+		category === "flour"
+			? 'nwr["industrial"="flour_mill"]["name"](area.region);'
+			: "";
 	const search = [
-		'nwr["shop"="wholesale"](area.region);',
-		'nwr["man_made"="works"]["name"~"мукомол|мелькомбин|хлебопродукт|дрожж|ингредиент|начинк",i](area.region);',
-		'nwr["industrial"="flour_mill"]["name"](area.region);',
+		`nwr["name"]["product"~"${words}",i](area.region);`,
+		`nwr["man_made"="works"][~"^(name|name:ru|description)$"~"${words}",i](area.region);`,
+		`nwr["shop"="wholesale"][~"^(name|name:ru|description|wholesale)$"~"${words}",i](area.region);`,
+		flourMills,
 	].join("");
-	return `[out:json][timeout:7];area(${regions[region]})->.region;(${search});out tags 100;`;
+	return `[out:json][timeout:6];area(${regions[region]})->.region;(${search});out tags 100;`;
 }
 
 function normalizeName(value: string) {
-	return value.toLowerCase().replace(businessSuffix, "");
-}
-
-function order(
-	tags: Tags,
-	name: string,
-	category: SupplierFilters["category"]
-) {
-	const description = [name, tags.description, tags.product, tags.wholesale]
-		.filter(Boolean)
-		.join(" ");
-	if (
-		productWords[category].test(description) ||
-		(category === "flour" && tags.industrial === "flour_mill")
-	) {
-		return 2;
-	}
-	if (
-		tags.shop === "wholesale" &&
-		(foodWholesale.test(tags.wholesale ?? "") ||
-			namedFoodWholesaler.test(tags.brand ?? name))
-	) {
-		return 1;
-	}
-	return 0;
+	return value
+		.toLowerCase()
+		.replace(legalForm, "")
+		.replaceAll("ё", "е")
+		.replace(businessPunctuation, "");
 }
 
 function readWebsite(tags: Tags) {
@@ -126,13 +126,49 @@ function readWebsite(tags: Tags) {
 	return parsed.success ? parsed.data : undefined;
 }
 
+function readProduct(
+	tags: Tags,
+	name: string,
+	category: SupplierFilters["category"]
+) {
+	if (
+		Object.keys(tags).some((key) => inactive.test(key)) ||
+		[tags.shop, tags.man_made, tags.industrial].some((value) =>
+			inactiveValues.test(value ?? "")
+		) ||
+		tags.disused === "yes" ||
+		tags.abandoned === "yes"
+	) {
+		return;
+	}
+	const matches = productWords[category];
+	if (tags.product && matches.test(tags.product)) {
+		return { grade: 3, text: tags.product };
+	}
+	if (category === "flour" && tags.industrial === "flour_mill") {
+		return { grade: 2, text: "Мукомольное производство по данным карты" };
+	}
+	if (!(tags.shop === "wholesale" || tags.man_made === "works")) {
+		return;
+	}
+	const description = [tags.description, tags.wholesale].find(
+		(value) => value && matches.test(value)
+	);
+	if (description) {
+		return { grade: 2, text: description };
+	}
+	if (matches.test(name)) {
+		return { grade: 1 };
+	}
+}
+
 function toSupplier(
-	element: z.infer<typeof elementSchema>,
+	element: OsmElement,
 	tags: Tags,
 	name: string,
 	website: string | undefined,
-	checkedAt: string,
-	grade: number
+	assortment: string | undefined,
+	region: SupplierFilters["region"]
 ): Supplier {
 	const url = `https://www.openstreetmap.org/${element.type}/${element.id}`;
 	const facts: Supplier["facts"] = {};
@@ -143,7 +179,7 @@ function toSupplier(
 		]
 			.filter(Boolean)
 			.join(", "),
-		assortment: grade === 1 ? "Оптовый продуктовый магазин" : tags.product,
+		assortment,
 		city: tags["addr:city"] ?? tags["addr:town"] ?? tags["addr:village"],
 		contact: [
 			tags["contact:phone"] ?? tags.phone,
@@ -164,22 +200,23 @@ function toSupplier(
 		facts.website = { url: website, value: supplierDomain(website) };
 	}
 	return {
-		checkedAt,
+		checkedAt: new Date().toISOString().slice(0, 10),
 		facts,
 		id: `osm-${element.type}-${element.id}`,
 		name,
+		region,
 		source: "osm",
 		status: "lead",
 		url,
 	};
 }
 
-async function fetchElements(query: string, request: typeof fetch) {
+async function fetchElements(filters: SupplierFilters, request: typeof fetch) {
 	const url = new URL(endpoint);
-	url.searchParams.set("data", query);
+	url.searchParams.set("data", queryFor(filters));
 	const result = await request(url, {
 		headers: { Accept: "application/json", "User-Agent": userAgent },
-		signal: AbortSignal.timeout(9000),
+		signal: AbortSignal.timeout(8000),
 	});
 	if (!result.ok) {
 		const error = new Error("Overpass API request failed");
@@ -195,46 +232,19 @@ async function fetchElements(query: string, request: typeof fetch) {
 	return elements;
 }
 
-async function loadRegion(
-	region: SupplierFilters["region"],
-	request: typeof fetch
-) {
-	const snapshot = {
-		elements: referenceLocations[region],
-		mapScope: "snapshot" as const,
-	};
-	try {
-		return {
-			elements: await fetchElements(queryFor(region), request),
-			mapScope: "region" as const,
-		};
-	} catch (error) {
-		if (error instanceof Error && error.name === "OverpassHTTP429") {
-			return snapshot;
-		}
-	}
-
-	const ids = snapshot.elements.map(({ id }) => id).join(",");
-	const query = `[out:json][timeout:5];way(id:${ids});out tags;`;
-	try {
-		return {
-			elements: await fetchElements(query, request),
-			mapScope: "reference" as const,
-		};
-	} catch {
-		return snapshot;
-	}
-}
-
 export async function searchOsmSuppliers(
 	filters: SupplierFilters,
 	request: typeof fetch
 ) {
-	const { elements, mapScope } = await loadRegion(filters.region, request);
-	const checkedAt =
-		mapScope === "snapshot"
-			? "2026-12-01"
-			: new Date().toISOString().slice(0, 10);
+	let elements: OsmElement[];
+	try {
+		elements = await fetchElements(filters, request);
+	} catch {
+		return {
+			mapScope: "snapshot" as const,
+			suppliers: [referenceSupplier(filters)],
+		};
+	}
 	const known = listSuppliers(filters);
 	const domains = new Set(known.map((entry) => entry.id));
 	const names = new Set(known.map((entry) => normalizeName(entry.name)));
@@ -245,13 +255,20 @@ export async function searchOsmSuppliers(
 		if (!(tags && name)) {
 			return [];
 		}
-		const grade = order(tags, name, filters.category);
-		if (grade === 0) {
+		const product = readProduct(tags, name, filters.category);
+		if (!product) {
 			return [];
 		}
 		const website = readWebsite(tags);
-		const supplier = toSupplier(element, tags, name, website, checkedAt, grade);
-		return [{ grade, supplier, website }];
+		const supplier = toSupplier(
+			element,
+			tags,
+			name,
+			website,
+			product.text,
+			filters.region
+		);
+		return [{ grade: product.grade, supplier, website }];
 	});
 
 	candidates.sort(
@@ -277,5 +294,5 @@ export async function searchOsmSuppliers(
 			break;
 		}
 	}
-	return { mapScope, suppliers };
+	return { mapScope: "region" as const, suppliers };
 }

@@ -93,6 +93,10 @@
 	color: var(--directory-secondary);
 }
 
+.assortment a {
+	color: inherit;
+}
+
 .cardBody {
 	padding: 0 17px;
 }
