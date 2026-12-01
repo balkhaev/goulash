@@ -4,7 +4,13 @@ import type { Supplier } from "@goulash/api/suppliers/model";
 
 import { comparisonKey } from "./comparison-key";
 import styles from "./directory.module.css";
-import { type CompareButtonState, SupplierCard } from "./supplier-card";
+import type { CompareButtonState } from "./supplier-actions";
+import { SupplierCard, type SupplierEntryProps } from "./supplier-card";
+import {
+	SupplierCompactEntry,
+	SupplierCompactResults,
+	type SupplierView,
+} from "./supplier-compact";
 import type { useSupplierWorkspace } from "./supplier-workspace";
 
 export interface ComparisonSelection {
@@ -27,24 +33,37 @@ function compareState(
 export function SupplierGrid({
 	suppliers,
 	comparison,
+	label = "Поставщики",
+	view = "cards",
 	workspace,
 }: {
 	suppliers: Supplier[];
 	comparison: ComparisonSelection;
+	label?: string;
+	view?: SupplierView;
 	workspace: ReturnType<typeof useSupplierWorkspace>;
 }) {
-	return (
-		<div className={styles.grid}>
-			{suppliers.map((supplier) => (
-				<SupplierCard
-					compareState={compareState(supplier, comparison)}
-					key={supplier.id}
-					note={workspace.notes[supplier.id] ?? ""}
-					onCompare={comparison.toggle}
-					saved={Object.hasOwn(workspace.saved, supplier.id)}
-					supplier={supplier}
-				/>
-			))}
-		</div>
+	const entries = suppliers.map((supplier) => {
+		const props: SupplierEntryProps = {
+			compareState: compareState(supplier, comparison),
+			note: workspace.notes[supplier.id] ?? "",
+			onCompare: comparison.toggle,
+			saved: Object.hasOwn(workspace.saved, supplier.id),
+			supplier,
+		};
+		const key = comparisonKey(supplier);
+		return view === "cards" ? (
+			<SupplierCard key={key} {...props} />
+		) : (
+			<SupplierCompactEntry key={key} view={view} {...props} />
+		);
+	});
+
+	return view === "cards" ? (
+		<div className={styles.grid}>{entries}</div>
+	) : (
+		<SupplierCompactResults label={label} view={view}>
+			{entries}
+		</SupplierCompactResults>
 	);
 }
