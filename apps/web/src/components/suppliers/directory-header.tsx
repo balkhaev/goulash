@@ -1,24 +1,33 @@
 "use client";
 
 import { Button } from "@goulash/ui/components/button";
-import { Bookmark, LayoutGrid, Wheat } from "lucide-react";
+import { Bookmark, ChartNoAxesCombined, LayoutGrid, Wheat } from "lucide-react";
 import styles from "./directory.module.css";
 
+export type DirectoryView = "catalog" | "saved" | "forecast";
+
 export function DirectoryHeader({
-	savedView,
+	view,
 	savedCount,
 	onCatalog,
 	onSaved,
+	onForecast,
 }: {
-	savedView: boolean;
+	view: DirectoryView;
 	savedCount: number;
 	onCatalog: () => void;
 	onSaved: () => void;
+	onForecast: () => void;
 }) {
 	return (
 		<header className={styles.header}>
 			<div className={styles.headerContent}>
-				<Button className={styles.brand} onClick={onCatalog} variant="ghost">
+				<Button
+					aria-label="Goulash, открыть каталог"
+					className={styles.brand}
+					onClick={onCatalog}
+					variant="ghost"
+				>
 					<span className={styles.brandIcon}>
 						<Wheat aria-hidden="true" size={21} />
 					</span>
@@ -26,7 +35,7 @@ export function DirectoryHeader({
 				</Button>
 				<nav aria-label="Разделы каталога" className={styles.navigation}>
 					<Button
-						aria-current={savedView ? undefined : "page"}
+						aria-current={view === "catalog" ? "page" : undefined}
 						className={styles.navButton}
 						onClick={onCatalog}
 						variant="ghost"
@@ -34,7 +43,7 @@ export function DirectoryHeader({
 						<LayoutGrid aria-hidden="true" data-icon="inline-start" /> Каталог
 					</Button>
 					<Button
-						aria-current={savedView ? "page" : undefined}
+						aria-current={view === "saved" ? "page" : undefined}
 						className={styles.navButton}
 						onClick={onSaved}
 						variant="ghost"
@@ -43,6 +52,15 @@ export function DirectoryHeader({
 						{savedCount > 0 && (
 							<span className={styles.navCount}>{savedCount}</span>
 						)}
+					</Button>
+					<Button
+						aria-current={view === "forecast" ? "page" : undefined}
+						className={styles.navButton}
+						onClick={onForecast}
+						variant="ghost"
+					>
+						<ChartNoAxesCombined aria-hidden="true" data-icon="inline-start" />{" "}
+						Прогноз
 					</Button>
 				</nav>
 			</div>

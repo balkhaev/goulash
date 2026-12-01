@@ -1,9 +1,23 @@
-import { type Supplier, type SupplierFilters, supplierDomain } from "./model";
+import {
+	type Supplier,
+	type SupplierFilters,
+	type SupplierPackQuote,
+	supplierDomain,
+} from "./model";
 
 type FactInput = string | readonly [value: string, url: string];
-type FactsInput = Partial<Record<keyof Supplier["facts"], FactInput>> & {
+interface PackPrice {
+	note?: string;
+	quote: SupplierPackQuote;
+	url?: string;
+}
+
+type FactsInput = Partial<
+	Record<Exclude<keyof Supplier["facts"], "price">, FactInput>
+> & {
 	assortment: FactInput;
 	contact: FactInput;
+	price?: FactInput | PackPrice;
 };
 interface RegionalTerms {
 	delivery: FactInput;
@@ -164,6 +178,49 @@ const carrotsCoverage: Coverage = {
 const orderable = "Можно оформить на сайте, остаток уточнить";
 const sweetTunDelivery = "https://sweettun.ru/dostavka-i-oplata";
 
+const pudovDelivery = "https://pudov.ru/dostavka/";
+const pudovCoverage = both([
+	"Небольшие заказы отправляют в пункты выдачи. Тариф и сроки зависят от адреса",
+	pudovDelivery,
+]);
+const pudovDetails = {
+	availability: orderable,
+	city: ["Москва, магазин в Измайлове", "https://pudov.ru/kontaktyi/"],
+	contact: [
+		"8 (800) 555-62-08 · info@pudov.ru",
+		"https://pudov.ru/informatsiya-o-prodavtse/",
+	],
+} satisfies Partial<FactsInput>;
+
+const ingredientDelivery =
+	"https://ingredientpro.ru/partners/optovym-pokupatelyam";
+const ingredientCoverage = both(
+	[
+		"Доставка по России своим автопарком или транспортной компанией. Тариф рассчитает менеджер",
+		ingredientDelivery,
+	],
+	[
+		"5 000 ₽ при заказе через корзину",
+		"https://ingredientpro.ru/catalog/cat-3/muka-rzhanaya-obdirnaya-40-kg",
+	]
+);
+const ingredientContact: FactInput = [
+	"8 (800) 700-84-05",
+	"https://ingredientpro.ru/kontakty",
+];
+
+const profiDelivery =
+	"https://profihleb.ru/catalog/konditerskie-ingredienty/nachinki/nachinki-kremovye/7198/";
+const profiCoverage = both([
+	"Отправляют транспортной компанией из Благовещенска. Сдача груза в терминал отправления бесплатна от 10 000 ₽",
+	profiDelivery,
+]);
+const profiDetails = {
+	city: ["Благовещенск, оптовый склад", profiDelivery],
+	contact: ["+7 (963) 814-17-90", profiDelivery],
+	price: ["Цены для клиентов после заключения договора", profiDelivery],
+} satisfies Partial<FactsInput>;
+
 const catalog: CatalogEntry[] = [
 	{
 		category: "flour",
@@ -212,10 +269,11 @@ const catalog: CatalogEntry[] = [
 				"Высший сорт ГОСТ в мешках 5, 10, 25 и 50 кг",
 				"https://ramkhp.ru/pricelist/",
 			],
-			price: [
-				"808 ₽ за 25 кг высшего сорта ГОСТ по прайсу от 07.09.2026",
-				"https://ramkhp.ru/pricelist/",
-			],
+			price: {
+				note: "По прайсу от 07.09.2026",
+				quote: { kilograms: 25, label: "Мука высшего сорта ГОСТ", rubles: 808 },
+				url: "https://ramkhp.ru/pricelist/",
+			},
 		},
 		name: "Раменский комбинат хлебопродуктов",
 		url: ramenskoye,
@@ -275,7 +333,10 @@ const catalog: CatalogEntry[] = [
 				"Пшеничная «Алейка», «Беляевская», MAKFA и мука для пиццы Molino Grassi",
 			availability: ["MAKFA 10 кг в наличии на московском складе", grossMakfa],
 			packaging: ["Мешок MAKFA 10 кг", grossMakfa],
-			price: ["855,20 ₽ за мешок MAKFA 10 кг", grossMakfa],
+			price: {
+				quote: { kilograms: 10, label: "Мука MAKFA", rubles: 855.2 },
+				url: grossMakfa,
+			},
 		},
 		name: "Гросс Фуд",
 		url: grossFlour,
@@ -289,7 +350,10 @@ const catalog: CatalogEntry[] = [
 				"Красные сухие Saf-Instant для теста с сахаром до 10% от массы муки",
 			availability: "В наличии в витрине «Москва», склад выдачи уточнить",
 			packaging: "Пачка 500 г",
-			price: "290 ₽ за пачку 500 г в витрине «Москва»",
+			price: {
+				note: "Витрина «Москва»",
+				quote: { kilograms: 0.5, label: "Красные Saf-Instant", rubles: 290 },
+			},
 		},
 		name: "Продсервис",
 		url: prodYeast,
@@ -390,7 +454,10 @@ const catalog: CatalogEntry[] = [
 			availability: "В наличии по карточке товара интернет-магазина",
 			contact: "+7 (999) 983-55-42",
 			packaging: "Ведро 13 кг",
-			price: "4 784 ₽ за 13 кг брусничной начинки (368 ₽/кг)",
+			price: {
+				note: "368 ₽/кг",
+				quote: { kilograms: 13, label: "Брусничная начинка", rubles: 4784 },
+			},
 		},
 		name: "Мед-Конфитюр",
 		url: confiture,
@@ -421,7 +488,10 @@ const catalog: CatalogEntry[] = [
 			documents:
 				"Спецификация «Кремфил шоколадная 4005727» во вкладке «Описание»",
 			packaging: "Ведро 13 кг",
-			price: "4 628 ₽ за ведро 13 кг шоколадного «Кремфила» в витрине «Москва»",
+			price: {
+				note: "Витрина «Москва»",
+				quote: { kilograms: 13, label: "Шоколадный «Кремфил»", rubles: 4628 },
+			},
 		},
 		name: "Продсервис",
 		url: prodFillings,
@@ -470,7 +540,10 @@ const catalog: CatalogEntry[] = [
 				"https://ekorfish.com/contacts/",
 			],
 			packaging: "Мешок 10 кг",
-			price: "781,20 ₽ за мешок 10 кг по базовому тарифу (78,12 ₽/кг)",
+			price: {
+				note: "Базовая цена 78,12 ₽/кг",
+				quote: { kilograms: 10, label: "Мука Mamma Mia Pizza", rubles: 781.2 },
+			},
 		},
 		name: "ПТК Экор",
 		url: "https://ekorfish.com/products/muka-dlya-pitstsy-10kg-melkombinat-1-10-/",
@@ -513,7 +586,13 @@ const catalog: CatalogEntry[] = [
 			city: ["Москва, магазины у Пражской и Савёловской", carrotsDelivery],
 			contact: carrotsContact,
 			packaging: "Пачка 500 г",
-			price: "379 ₽ за пачку 500 г Angel для сладкого теста",
+			price: {
+				quote: {
+					kilograms: 0.5,
+					label: "Angel для сладкого теста",
+					rubles: 379,
+				},
+			},
 		},
 		name: "Две Морковки",
 		url: "https://dvemorkovki.ru/catalog/ingredients/4577/",
@@ -541,7 +620,7 @@ const catalog: CatalogEntry[] = [
 			city: ["Одинцово, склад на Восточной улице", marrDelivery],
 			contact: marrContact,
 			packaging: "Пачка 500 г",
-			price: "313 ₽ за пачку 500 г Saf-Instant",
+			price: { quote: { kilograms: 0.5, label: "Saf-Instant", rubles: 313 } },
 		},
 		name: "МАРР Руссия",
 		url: `${marrStore}/catalog/vse-dlya-konditera/ingredienty-spetsii/drozhzhi-sukhie-saf-instant-500-g/`,
@@ -555,7 +634,9 @@ const catalog: CatalogEntry[] = [
 			city: ["Москва", carrotsDelivery],
 			contact: carrotsContact,
 			packaging: "Упаковка 1 кг",
-			price: "690 ₽ за 1 кг маковой начинки VAL’DE",
+			price: {
+				quote: { kilograms: 1, label: "Маковая начинка VAL’DE", rubles: 690 },
+			},
 		},
 		name: "Две Морковки",
 		url: "https://dvemorkovki.ru/catalog/ingredients/spetsii_pryanosti/407125/",
@@ -607,7 +688,186 @@ const catalog: CatalogEntry[] = [
 		name: "Пищевые ингредиенты №1",
 		url: "https://pichevieingredienti.ru/products/nachinka-kafa-termo-vanillafil-banan-13-kg-vedro-1-100438",
 	},
+	{
+		category: "flour",
+		coverage: pudovCoverage,
+		details: {
+			...pudovDetails,
+			assortment: "Пшеничная хлебопекарная мука высшего сорта",
+			packaging: "Пакет 3 кг",
+			price: {
+				quote: { kilograms: 3, label: "Пшеничная мука в/с", rubles: 236 },
+			},
+		},
+		name: "С.Пудовъ",
+		url: "https://pudov.ru/product/muka-pshenichnaya-khlebopekarnaya-v-s-s-pudov-3-kg/",
+	},
+	{
+		category: "flour",
+		coverage: ingredientCoverage,
+		details: {
+			assortment: "Ржаная обдирная мука, артикул ИС000909",
+			availability: "В наличии по данным каталога. Склад отгрузки уточните",
+			contact: ingredientContact,
+			packaging: "Мешок 50 кг",
+			price: "Цена доступна по запросу",
+		},
+		name: "ИнгредиентПро",
+		url: "https://ingredientpro.ru/catalog/cat-3/muka-rzhanaya-obdirnaya-40-kg",
+	},
+	{
+		category: "flour",
+		coverage: profiCoverage,
+		details: {
+			...profiDetails,
+			assortment: "Пшеничная мука высшего сорта для слоёного теста",
+			availability: "В наличии в Благовещенске по данным карточки товара",
+			packaging: "Мешок 25 кг",
+		},
+		name: "Центр Пищевых Технологий",
+		url: "https://profihleb.ru/catalog/khlebopekarnye-ingredienty/muka_1/muka-pshenichnaya-khlebopekarnaya-vysshiy-sort-dlya-sloyenykh-izdeliy-25-kg/",
+	},
+	{
+		category: "yeast",
+		coverage: pudovCoverage,
+		details: {
+			...pudovDetails,
+			assortment: "Быстродействующие сухие хлебопекарные дрожжи",
+			packaging: "Пакетик 6 г",
+			price: {
+				quote: {
+					kilograms: 0.006,
+					label: "Быстродействующие дрожжи",
+					rubles: 32,
+				},
+			},
+		},
+		name: "С.Пудовъ",
+		url: "https://pudov.ru/product/drozhzhi-bystrodeystvuyushchie-khlebopekarnye-sukhie-s-pudov-6-g/",
+	},
+	{
+		category: "yeast",
+		coverage: ingredientCoverage,
+		details: {
+			assortment: "Сухие хлебопекарные дрожжи Magest для сладкого теста",
+			availability: "В наличии по данным каталога. Склад отгрузки уточните",
+			contact: ingredientContact,
+			packaging: "Спайка 1 кг из двух упаковок по 500 г. Короб 10 кг",
+			price: ["По запросу", "https://ingredientpro.ru/taxonomy/term/13"],
+		},
+		name: "ИнгредиентПро",
+		url: "https://ingredientpro.ru/catalog/cat-36/drozhzhi-pekarnye-suhie-magest-dlya-sladkogo-testa",
+	},
+	{
+		category: "yeast",
+		coverage: both([
+			"Отправляют СДЭК, ПЭК и Деловыми Линиями. Доставка оплачивается по тарифу перевозчика",
+			"https://korona-agro.ru/services/dostavka/",
+		]),
+		details: {
+			assortment: "Инстантные сухие дрожжи Gloripan для малосладкого теста",
+			availability: "Короб 10 кг в наличии по данным карточки товара",
+			city: ["Самара", "https://korona-agro.ru/stores/1/"],
+			contact: ["+7 (846) 200-55-55", "https://korona-agro.ru/stores/1/"],
+			packaging: "Короб 10 кг, пачки по 500 г",
+			price: {
+				quote: { kilograms: 10, label: "Gloripan, короб", rubles: 3190 },
+			},
+		},
+		name: "Корона-Агро",
+		url: "https://korona-agro.ru/catalog/ingredienty_khlebopekarnye/drozhzhi/drozhzhi_sukhie/58921/",
+	},
+	{
+		category: "fillings",
+		coverage: profiCoverage,
+		details: {
+			...profiDetails,
+			assortment: "Карамельная термостабильная начинка «Кремфил», Puratos",
+			availability: "В наличии в Благовещенске по данным карточки товара",
+		},
+		name: "Центр Пищевых Технологий",
+		url: profiDelivery,
+	},
+	{
+		category: "fillings",
+		coverage: ingredientCoverage,
+		details: {
+			assortment:
+				"Термостабильная начинка «Ратибор» с кусочками вишни, 4.2.3.3",
+			availability: "Нет в наличии по данным карточки товара",
+			contact: ingredientContact,
+			packaging: "Ведро 20 кг",
+			price: "Цена доступна по запросу",
+		},
+		name: "ИнгредиентПро",
+		url: "https://ingredientpro.ru/catalog/cat-3/nachinka-termostabilnaya-s-kusochkami-fruktov-vishnya-4233",
+	},
+	{
+		category: "fillings",
+		coverage: both([
+			"Курьером по Москве и области или СДЭК. Тариф по адресу при оформлении",
+			"https://www.domkonditeroff.ru/page/delivery",
+		]),
+		details: {
+			assortment: "Термостабильная фруктовая начинка «Груша – инжир»",
+			availability: orderable,
+			city: [
+				"Балашиха, склад на Кооперативной улице",
+				"https://www.domkonditeroff.ru/page/contacts",
+			],
+			contact: [
+				"info@domkonditeroff.ru",
+				"https://www.domkonditeroff.ru/page/contacts",
+			],
+			packaging: "Упаковка 500 г",
+			price: { quote: { kilograms: 0.5, label: "Груша – инжир", rubles: 179 } },
+		},
+		name: "Домкондитерофф",
+		url: "https://www.domkonditeroff.ru/product/napolnitel-fruktovyy-termostabilnyy-grusha-inzhir-500-gr",
+	},
 ];
+
+const priceFormat = new Intl.NumberFormat("ru-RU", {
+	maximumFractionDigits: 2,
+});
+const fractionalPriceFormat = new Intl.NumberFormat("ru-RU", {
+	maximumFractionDigits: 2,
+	minimumFractionDigits: 2,
+});
+const weightFormat = new Intl.NumberFormat("ru-RU", {
+	maximumFractionDigits: 3,
+});
+
+function isPackPrice(
+	detail: FactInput | PackPrice | undefined
+): detail is PackPrice {
+	return (
+		detail !== undefined && typeof detail === "object" && "quote" in detail
+	);
+}
+
+function sourceFact(detail: FactInput | PackPrice, url: string) {
+	if (typeof detail === "string") {
+		return { url, value: detail };
+	}
+	if (!isPackPrice(detail)) {
+		return { url: detail[1], value: detail[0] };
+	}
+	const { kilograms, rubles } = detail.quote;
+	const weight =
+		kilograms < 1
+			? `${weightFormat.format(kilograms * 1000)} г`
+			: `${weightFormat.format(kilograms)} кг`;
+	const formatter = Number.isInteger(rubles)
+		? priceFormat
+		: fractionalPriceFormat;
+	const amount = formatter
+		.format(rubles)
+		.replaceAll("\u00a0", " ")
+		.replaceAll("\u202f", " ");
+	const value = `${amount} ₽ за ${weight}${detail.note ? ` (${detail.note})` : ""}`;
+	return { url: detail.url ?? url, value };
+}
 
 export function listSuppliers({ category, region }: SupplierFilters) {
 	const suppliers: Supplier[] = [];
@@ -624,16 +884,7 @@ export function listSuppliers({ category, region }: SupplierFilters) {
 		}
 		const facts = Object.fromEntries(
 			Object.entries({ ...details, ...terms }).flatMap(([field, detail]) =>
-				detail
-					? [
-							[
-								field,
-								typeof detail === "string"
-									? { url, value: detail }
-									: { url: detail[1], value: detail[0] },
-							],
-						]
-					: []
+				detail ? [[field, sourceFact(detail, url)]] : []
 			)
 		);
 		suppliers.push({
@@ -641,6 +892,7 @@ export function listSuppliers({ category, region }: SupplierFilters) {
 			facts,
 			id: supplierDomain(url),
 			name,
+			packQuote: isPackPrice(details.price) ? details.price.quote : undefined,
 			region,
 			status: "verified",
 			url,

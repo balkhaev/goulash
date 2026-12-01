@@ -24,7 +24,14 @@ test("all category and delivery-region pairs have comparable suppliers", () => {
 	for (const category of categories) {
 		for (const region of regions) {
 			const suppliers = listSuppliers({ category, region });
-			expect(suppliers.length).toBeGreaterThanOrEqual(7);
+			expect(suppliers.length).toBeGreaterThanOrEqual(10);
+			const quotes = suppliers.filter(({ packQuote }) => packQuote);
+			expect(quotes.length).toBeGreaterThanOrEqual(3);
+			for (const { facts, packQuote } of quotes) {
+				expect(facts.price?.value).toContain("₽ за");
+				expect(packQuote?.kilograms).toBeGreaterThan(0);
+				expect(packQuote?.rubles).toBeGreaterThan(0);
+			}
 			expect(
 				suppliers.filter(({ facts }) => facts.price && facts.availability)
 					.length

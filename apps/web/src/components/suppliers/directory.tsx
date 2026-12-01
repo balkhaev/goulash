@@ -7,7 +7,8 @@ import { CatalogFilters } from "./catalog-filters";
 import { CatalogResults } from "./catalog-results";
 import { comparisonKey } from "./comparison-key";
 import styles from "./directory.module.css";
-import { DirectoryHeader } from "./directory-header";
+import { DirectoryHeader, type DirectoryView } from "./directory-header";
+import { PurchaseForecast } from "./purchase-forecast";
 import { SavedSuppliers } from "./saved-suppliers";
 import { SupplierComparison } from "./supplier-comparison";
 import type { ComparisonSelection } from "./supplier-grid";
@@ -26,7 +27,7 @@ export function SupplierDirectory({
 }) {
 	const [filters, setFilters] = useState(initialFilters);
 	const [query, setQuery] = useState("");
-	const [view, setView] = useState<"catalog" | "saved">("catalog");
+	const [view, setView] = useState<DirectoryView>("catalog");
 	const [compared, setCompared] = useState<Supplier[]>([]);
 	const workspace = useSupplierWorkspace();
 	const saved = Object.values(workspace.saved);
@@ -38,6 +39,10 @@ export function SupplierDirectory({
 	}, []);
 	const showSaved = useCallback(() => {
 		setView("saved");
+		window.scrollTo(0, 0);
+	}, []);
+	const showForecast = useCallback(() => {
+		setView("forecast");
 		window.scrollTo(0, 0);
 	}, []);
 	const changeFilters = useCallback(
@@ -74,9 +79,10 @@ export function SupplierDirectory({
 			</a>
 			<DirectoryHeader
 				onCatalog={showCatalog}
+				onForecast={showForecast}
 				onSaved={showSaved}
 				savedCount={saved.length}
-				savedView={savedView}
+				view={view}
 			/>
 			<main
 				className={styles.content}
@@ -84,7 +90,7 @@ export function SupplierDirectory({
 				id="directory-content"
 				tabIndex={-1}
 			>
-				<div hidden={savedView}>
+				<div hidden={view !== "catalog"}>
 					{children}
 					<CatalogFilters
 						filters={filters}
@@ -101,6 +107,14 @@ export function SupplierDirectory({
 						workspace={workspace}
 					/>
 				</div>
+				<PurchaseForecast
+					filters={filters}
+					initialFilters={initialFilters}
+					initialSuppliers={initialSuppliers}
+					key={filters.category}
+					onFilters={changeFilters}
+					visible={view === "forecast"}
+				/>
 				{savedView ? (
 					<SavedSuppliers
 						comparison={comparison}
