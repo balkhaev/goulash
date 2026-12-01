@@ -187,6 +187,26 @@ test("an Overpass timeout falls back to mapped locations for the requested regio
 	expect(calls).toBe(2);
 });
 
+test("an Overpass outage displays a dated OpenStreetMap snapshot", async () => {
+	const request: typeof fetch = Object.assign(
+		() => Promise.resolve(new Response(null, { status: 504 })),
+		{ preconnect: fetch.preconnect }
+	);
+	const findMore = createLiveSupplierSearch({}, { request });
+	const result = await findMore(filters);
+	expect(result).toMatchObject({
+		mapScope: "snapshot",
+		source: "osm",
+		status: "complete",
+		suppliers: [
+			{
+				checkedAt: "2026-12-01",
+				url: "https://www.openstreetmap.org/way/22882470",
+			},
+		],
+	});
+});
+
 test("a model outage preserves links and the cooldown caps repeat requests", async () => {
 	const request: typeof fetch = Object.assign(
 		(input: string | URL | Request) =>
