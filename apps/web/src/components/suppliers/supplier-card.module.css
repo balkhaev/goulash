@@ -1,0 +1,250 @@
+.card {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	background: var(--directory-paper);
+	border: 1px solid var(--directory-line);
+	border-radius: 15px;
+	box-shadow: 0 2px 6px #2c302608;
+}
+
+.card[data-selected="true"] {
+	border-color: #9faf97;
+	box-shadow: 0 0 0 1px #b6c4ac66;
+}
+
+.cardHeader {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	min-height: 151px;
+	padding: 14px 17px 15px;
+	border-block-end: 1px solid var(--directory-line);
+}
+
+.statusRow {
+	display: flex;
+	gap: 5px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 42px;
+	margin-block-end: 7px;
+}
+
+.status {
+	display: inline-flex;
+	gap: 5px;
+	align-items: center;
+	width: fit-content;
+	max-width: 100%;
+	min-height: 24px;
+	padding: 3px 7px;
+	font-size: 11.5px;
+	font-weight: 650;
+	line-height: 1.25;
+	color: #705122;
+	background: #f7eed8;
+	border-radius: 5px;
+}
+
+.status[data-kind="verified"] {
+	color: #345439;
+	background: #e9f0e2;
+}
+
+.status[data-kind="map"] {
+	color: #424e3c;
+	background: #ebeee6;
+}
+
+.status[data-kind="map"]:hover {
+	text-decoration: underline;
+}
+
+.status svg {
+	flex: 0 0 auto;
+}
+
+.bookmark {
+	min-inline-size: 44px;
+	min-height: 44px;
+	color: var(--directory-green);
+	border-radius: 8px;
+}
+
+.bookmark[aria-pressed="true"] {
+	background: #e7eddf;
+}
+
+.name {
+	margin: 0;
+	font-size: clamp(19px, 1.65vw, 23px);
+	font-weight: 700;
+	line-height: 1.23;
+	color: var(--directory-ink);
+	letter-spacing: -0.042em;
+	overflow-wrap: anywhere;
+}
+
+.assortment {
+	margin-block-start: 5px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--directory-secondary);
+}
+
+.cardBody {
+	padding: 0 17px;
+}
+
+.facts {
+	margin: 0;
+}
+
+.factRow {
+	display: grid;
+	grid-template-columns: minmax(0, 98px) minmax(0, 1fr);
+	gap: 12px;
+	align-items: baseline;
+	min-height: 41px;
+	padding-block: 9px;
+	border-block-end: 1px solid var(--directory-line);
+}
+
+.factLabel {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--directory-secondary);
+}
+
+.factDescription {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.factValue {
+	font-weight: 560;
+	color: var(--directory-ink);
+	overflow-wrap: anywhere;
+	text-decoration-color: #6a7c61;
+	text-underline-offset: 3px;
+}
+
+.factValue:hover {
+	text-decoration-line: underline;
+}
+
+.factValue svg {
+	display: inline;
+	margin-inline-start: 2px;
+	vertical-align: -0.1em;
+	color: #637358;
+}
+
+.unknown {
+	font-size: 0.96em;
+	color: var(--directory-secondary);
+}
+
+.details {
+	margin-block: 0;
+}
+
+.detailsSummary {
+	display: flex;
+	gap: 7px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--directory-green);
+	cursor: pointer;
+	list-style: none;
+}
+
+.detailsSummary::-webkit-details-marker {
+	display: none;
+}
+
+.details[open] .detailChevron {
+	transform: rotate(180deg);
+}
+
+.detailContent {
+	padding: 0 10px 8px;
+	margin-block-end: 12px;
+	background: #f4f4ec;
+	border: 1px solid #e8e9df;
+	border-radius: 9px;
+}
+
+.noteLabel {
+	display: block;
+	margin-block: 8px 4px;
+	font-size: 12px;
+	font-weight: 650;
+	color: var(--directory-secondary);
+}
+
+.note {
+	min-height: 60px;
+	background: var(--directory-paper);
+	border-radius: 8px;
+}
+
+.checkedDate {
+	margin-block-start: 6px;
+	font-size: 11.5px;
+	color: var(--directory-secondary);
+}
+
+.cardFooter {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 60px;
+	padding: 7px 17px;
+	border-block-start: 1px solid var(--directory-line);
+}
+
+.sourceLink {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	min-height: 44px;
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--directory-green);
+}
+
+.sourceLink:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.compare {
+	min-height: 44px;
+	padding-inline: 9px;
+	font-size: 12px;
+	color: var(--directory-green);
+	border-radius: 8px;
+}
+
+.compare[aria-pressed="true"] {
+	background: #e8efdf;
+	border-color: #afbea5;
+}
+
+@media (max-width: 600px) {
+	.cardHeader {
+		min-height: 0;
+		padding-block-end: 12px;
+	}
+	.factRow {
+		grid-template-columns: minmax(0, 88px) minmax(0, 1fr);
+		gap: 9px;
+	}
+}
