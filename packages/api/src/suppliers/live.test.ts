@@ -84,12 +84,107 @@ test("one request serves concurrent searches and caches only evidence-backed fie
 	expect(modelCalls).toBe(1);
 });
 
-test("a missing search credential leaves the catalog usable without contacting providers", async () => {
-	const findMore = createLiveSupplierSearch({});
-	expect(await findMore(filters)).toMatchObject({
-		status: "unavailable",
-		suppliers: [],
+test("without search credentials, Overpass returns attributed leads without invented terms", async () => {
+	const request: typeof fetch = Object.assign(
+		(input: string | URL | Request) => {
+			const url = new URL(String(input));
+			expect(url.hostname).toBe("maps.mail.ru");
+			expect(url.searchParams.get("data")).toContain("3600102269");
+			return Promise.resolve(
+				Response.json({
+					elements: [
+						{
+							id: 1,
+							tags: {
+								name: "METRO",
+								shop: "wholesale",
+								website: "https://metro-cc.ru",
+							},
+							type: "node",
+						},
+						{
+							id: 2,
+							tags: {
+								"addr:city": "Москва",
+								"contact:phone": "+7 000 000-00-00",
+								name: "METRO",
+								shop: "wholesale",
+								website: "https://metro-cc.ru",
+							},
+							type: "node",
+						},
+						{
+							id: 3,
+							tags: {
+								name: "Зелёная Мельница",
+								product: "мука",
+								website: "https://green-m.ru",
+							},
+							type: "way",
+						},
+						{
+							id: 4,
+							tags: { name: "Запчасти", shop: "wholesale" },
+							type: "node",
+						},
+					],
+				})
+			);
+		},
+		{ preconnect: fetch.preconnect }
+	);
+	const findMore = createLiveSupplierSearch({}, { request });
+	const result = await findMore(filters);
+	expect(result).toMatchObject({
+		source: "osm",
+		status: "complete",
+		suppliers: [
+			{
+				id: "osm-node-2",
+				source: "osm",
+				status: "lead",
+				url: "https://www.openstreetmap.org/node/2",
+			},
+		],
 	});
+	expect(result.suppliers[0]?.facts.delivery).toBeUndefined();
+	expect(result.suppliers[0]?.facts.price).toBeUndefined();
+});
+
+test("an Overpass timeout falls back to mapped locations for the requested region", async () => {
+	let calls = 0;
+	const request: typeof fetch = Object.assign(
+		(input: string | URL | Request) => {
+			calls += 1;
+			const query = new URL(String(input)).searchParams.get("data");
+			if (query?.includes("area(")) {
+				return Promise.resolve(new Response(null, { status: 504 }));
+			}
+			expect(query).toContain("way(id:89279705,89147370)");
+			return Promise.resolve(
+				Response.json({
+					elements: [
+						{
+							id: 89_279_705,
+							tags: { name: "METRO", shop: "wholesale" },
+							type: "way",
+						},
+					],
+				})
+			);
+		},
+		{ preconnect: fetch.preconnect }
+	);
+	const findMore = createLiveSupplierSearch({}, { request });
+	const result = await findMore({ ...filters, region: "oblast" });
+	expect(result).toMatchObject({
+		mapScope: "reference",
+		source: "osm",
+		status: "complete",
+		suppliers: [{ url: "https://www.openstreetmap.org/way/89279705" }],
+	});
+	expect(await findMore({ ...filters, region: "oblast" })).toEqual(result);
+	expect(calls).toBe(2);
 });
 
 test("a model outage preserves links and the cooldown caps repeat requests", async () => {

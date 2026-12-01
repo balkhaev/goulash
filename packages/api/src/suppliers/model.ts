@@ -19,6 +19,7 @@ export const supplierFilters = z.object({
 export type SupplierFilters = z.infer<typeof supplierFilters>;
 
 export const fields = {
+	address: "Адрес на карте",
 	assortment: "Ассортимент",
 	city: "Город поставщика",
 	contact: "Контакт для заказа",
@@ -27,6 +28,7 @@ export const fields = {
 	minimum: "Минимальный заказ",
 	packaging: "Фасовка",
 	price: "Цена из источника",
+	website: "Сайт поставщика",
 };
 
 export type SupplierField = keyof typeof fields;
@@ -51,6 +53,7 @@ export interface Supplier {
 	facts: Partial<Record<SupplierField, { value: string; url: string }>>;
 	id: string;
 	name: string;
+	source?: "osm";
 	status: "verified" | "lead";
 	url: string;
 }
@@ -59,7 +62,9 @@ export type SearchLink = Pick<SourceDocument, "title" | "url">;
 
 export interface LiveSearchResult {
 	links: SearchLink[];
-	status: "complete" | "links" | "unavailable" | "limited" | "error";
+	mapScope?: "region" | "reference";
+	source: "osm" | "yandex";
+	status: "complete" | "links" | "limited" | "error";
 	suppliers: Supplier[];
 }
 

@@ -41,7 +41,6 @@ const liveMessages: Record<LiveSearchResult["status"], string> = {
 		"Поисковый сервис не ответил. Попробуйте ещё раз через несколько минут.",
 	limited: "Лимит живого поиска исчерпан. Попробуйте позже.",
 	links: "Поиск нашёл страницы. На них можно уточнить условия напрямую.",
-	unavailable: "Живой поиск пока недоступен. Можно продолжить в каталоге.",
 };
 
 function sameFilters(
@@ -60,14 +59,22 @@ function LiveResults({
 	result: LiveSearchResult;
 	renderCards: RenderCards;
 }) {
+	const fromMap = result.source === "osm";
+	const mapNote =
+		result.mapScope === "reference"
+			? "Поиск по всему региону не ответил. Показываем несколько известных объектов с карты. Уточните ассортимент и доставку у продавца."
+			: "Кандидаты из OpenStreetMap в выбранном регионе. Уточните ассортимент и доставку у продавца.";
 	if (result.suppliers.length > 0) {
 		return (
 			<section aria-labelledby="live-heading" className={styles.liveResults}>
 				<div className={styles.sectionHeading}>
-					<h2 id="live-heading">Из интернета</h2>
+					<h2 id="live-heading">
+						{fromMap ? "Найдено на карте" : "Из интернета"}
+					</h2>
 					<p>
-						Сведения извлечены из фрагментов страниц. Проверьте условия на сайте
-						поставщика.
+						{fromMap
+							? mapNote
+							: "Сведения извлечены из фрагментов страниц. Проверьте условия на сайте поставщика."}
 					</p>
 				</div>
 				{renderCards(result.suppliers)}
@@ -77,7 +84,9 @@ function LiveResults({
 	return (
 		<>
 			<p className={styles.message} role="status">
-				{liveMessages[result.status]}
+				{fromMap && result.status === "complete"
+					? "На карте пока нет подходящих организаций по этим фильтрам."
+					: liveMessages[result.status]}
 			</p>
 			{result.links.length > 0 && (
 				<ul className={styles.searchLinks}>
@@ -146,7 +155,7 @@ function CatalogResults({
 					) : (
 						<Search aria-hidden="true" data-icon="inline-start" />
 					)}
-					{searching ? "Ищем в интернете…" : "Найти ещё"}
+					{searching ? "Ищем поставщиков…" : "Найти ещё"}
 				</Button>
 			</div>
 			{catalog.isFetching && !suppliers ? (
@@ -173,7 +182,7 @@ function CatalogResults({
 			{suppliers && suppliers.length > 0 ? renderCards(suppliers) : null}
 			{searching ? (
 				<p className={styles.message} role="status">
-					Просматриваем результаты поиска и собираем сведения из источников.
+					Собираем сведения из источника.
 				</p>
 			) : null}
 			{currentLive && live.isError ? (
