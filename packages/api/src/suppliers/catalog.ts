@@ -28,7 +28,11 @@ const ramenskoye = "https://ramkhp.ru/shop/flour/";
 const ramContacts = "https://ramkhp.ru/kontakty/";
 const fishport = "https://fishport.com/horeca/catalog/muka/";
 const fishportB2b = "https://fishport.com/horeca/";
+const fishportPizza =
+	"https://fishport.com/horeca/catalog/dlya-pitstsy/muka-molino-grassi-oo-dlya-pitstsy-iz-myagkikh-sortov-pshenitsy-25-kg_1/";
 const grossFlour = "https://grossfood.ru/catalog/bakaleya/muka/";
+const grossMakfa =
+	"https://grossfood.ru/catalog/bakaleya/muka/muka_makfa_10kg_sosnovskaya/";
 const grossYeast =
 	"https://grossfood.ru/catalog/bakaleya/specii-i-pripravy/drozhzhi_saf_instant_500gr_20sht/";
 const prodYeast =
@@ -100,6 +104,66 @@ const prodDetails = {
 	contact: ["8 (800) 222-79-70 · im@prodservice.ru", prodDelivery],
 } satisfies Partial<FactsInput>;
 
+const gurmanDelivery = "https://gurman-llc.ru/payment/";
+const gurmanContact: FactInput = [
+	"+7 (495) 133-00-60 · office@gurman-llc.ru",
+	gurmanDelivery,
+];
+const gurmanCoverage: Coverage = {
+	moscow: {
+		delivery: ["В пределах МКАД, бесплатно от 20 000 ₽", gurmanDelivery],
+	},
+	oblast: {
+		delivery: [
+			"До 15 км от МКАД, бесплатно от 30 000 ₽. Самовывоз в Томилине",
+			gurmanDelivery,
+		],
+	},
+};
+const marrStore = "https://xn--80axna.xn--p1ai";
+const marrDelivery = `${marrStore}/dostavka-i-oplata/`;
+const marrContact: FactInput = [
+	"+7 (916) 186-65-72 · info@marr.ru",
+	marrDelivery,
+];
+const marrCoverage: Coverage = {
+	moscow: {
+		delivery: ["Доставка в пределах МКАД", marrDelivery],
+		minimum: ["7 000 ₽ в пределах МКАД", marrDelivery],
+	},
+	oblast: {
+		delivery: [
+			"Доставка по указанным зонам области со склада в Одинцове",
+			marrDelivery,
+		],
+		minimum: [
+			"7 000 ₽ для Одинцова и ближайших посёлков, 9 000–12 000 ₽ по остальным зонам в пределах бетонных колец",
+			marrDelivery,
+		],
+	},
+};
+const carrotsDelivery = "https://dvemorkovki.ru/help/delivery/";
+const carrotsContact: FactInput = [
+	"+7 (495) 142-07-77 · zakaz@dvemorkovki.ru",
+	carrotsDelivery,
+];
+const carrotsCoverage: Coverage = {
+	moscow: {
+		delivery: [
+			"Курьером по Москве, в пункт выдачи или самовывоз из двух магазинов",
+			carrotsDelivery,
+		],
+	},
+	oblast: {
+		delivery: [
+			"Курьером или в пункт выдачи, тариф зависит от адреса и веса",
+			carrotsDelivery,
+		],
+	},
+};
+const orderable = "Можно оформить на сайте, остаток уточнить";
+const sweetTunDelivery = "https://sweettun.ru/dostavka-i-oplata";
+
 const catalog: CatalogEntry[] = [
 	{
 		category: "flour",
@@ -113,6 +177,10 @@ const catalog: CatalogEntry[] = [
 		details: {
 			assortment:
 				"Хлебопекарная высшего сорта, высокобелковая для слоёного теста и цельнозерновая",
+			availability: [
+				"Высший сорт отмечен в наличии в каталоге производителя",
+				"https://green-m.ru/catalog.html",
+			],
 			city: ["Москва, офис. Производство в г. о. Серпухов", greenDelivery],
 			contact: ["+7 (985) 509-47-77 · info@green-m.ru", greenDelivery],
 			packaging: ["Высший сорт в мешках 25 и 50 кг", greenPremium],
@@ -137,6 +205,7 @@ const catalog: CatalogEntry[] = [
 		},
 		details: {
 			assortment: "Пшеничная хлебопекарная, ржаная и мука для пиццы «Печенов»",
+			availability: [orderable, "https://ramkhp.ru/shop/flour/bags/"],
 			city: ["Раменское, пос. Дружба", ramContacts],
 			contact: ["+7 (495) 223-18-14 · post@ramkhp.ru", ramContacts],
 			packaging: [
@@ -165,6 +234,7 @@ const catalog: CatalogEntry[] = [
 		details: {
 			assortment:
 				"Пшеничная хлебопекарная высшего, первого и второго сорта, ржаная",
+			availability: "«Кораблино» 50 кг есть в форме заказа, остаток уточнить",
 			city: "Москва, склад на Угрешской, 33",
 			contact: "+7 (499) 755-93-00 · info@mukomol24.ru",
 			packaging:
@@ -184,13 +254,14 @@ const catalog: CatalogEntry[] = [
 		details: {
 			assortment:
 				"Пшеничная MAKFA и мука для пиццы Mamma Mia, Супер Мука и Molino Grassi",
+			availability: [orderable, fishportPizza],
 			contact: "8 (800) 250-35-87, приём заказов с 06:00 до 22:00",
 			documents: [
 				"Поставщик сообщает, что предоставляет документы на продукцию",
 				fishportB2b,
 			],
 			packaging: "MAKFA 2 и 10 кг, Супер Мука для пиццы 25 кг",
-			price: "Мука для пиццы Molino Grassi — 3 200 ₽ за 25 кг по каталогу",
+			price: ["3 200 ₽ за мешок 25 кг Molino Grassi для пиццы", fishportPizza],
 		},
 		name: "Рыбный порт",
 		url: fishport,
@@ -202,7 +273,9 @@ const catalog: CatalogEntry[] = [
 			...grossDetails,
 			assortment:
 				"Пшеничная «Алейка», «Беляевская», MAKFA и мука для пиццы Molino Grassi",
-			packaging: "Например, «Алейка» первого сорта 25 кг и MAKFA 10 кг",
+			availability: ["MAKFA 10 кг в наличии на московском складе", grossMakfa],
+			packaging: ["Мешок MAKFA 10 кг", grossMakfa],
+			price: ["855,20 ₽ за мешок MAKFA 10 кг", grossMakfa],
 		},
 		name: "Гросс Фуд",
 		url: grossFlour,
@@ -214,7 +287,9 @@ const catalog: CatalogEntry[] = [
 			...prodDetails,
 			assortment:
 				"Красные сухие Saf-Instant для теста с сахаром до 10% от массы муки",
+			availability: "В наличии в витрине «Москва», склад выдачи уточнить",
 			packaging: "Пачка 500 г",
+			price: "290 ₽ за пачку 500 г в витрине «Москва»",
 		},
 		name: "Продсервис",
 		url: prodYeast,
@@ -233,6 +308,7 @@ const catalog: CatalogEntry[] = [
 		},
 		details: {
 			assortment: "Сухие хлебопекарные Saf-Instant",
+			availability: "В наличии по карточке товара интернет-магазина",
 			city: "Москва, ул. Смольная, 24А",
 			contact: "8 (800) 707-67-27",
 			packaging: "500 г в пачке, 20 пачек в коробке",
@@ -270,6 +346,7 @@ const catalog: CatalogEntry[] = [
 				"Сухие хлебопекарные Saf-Instant с красной этикеткой, артикул 70755",
 			contact: "8 (800) 200-58-58",
 			packaging: "Пачка 500 г",
+			price: "303 ₽ за пачку 500 г в витрине Москвы, от 2 пачек",
 		},
 		name: "Свит Лайф Фудсервис",
 		url: "https://swlife.ru/70755",
@@ -280,8 +357,8 @@ const catalog: CatalogEntry[] = [
 		details: {
 			...grossDetails,
 			assortment: "Сухие дрожжи Saf-Instant от «Саф-Нева», артикул 0000000262",
+			availability: "Для Москвы под заказ. Наличие отмечено в Красноярске",
 			packaging: "Пачка 500 г",
-			price: "282,20 ₽ за пачку 500 г по карточке товара",
 		},
 		name: "Гросс Фуд",
 		url: grossYeast,
@@ -310,9 +387,10 @@ const catalog: CatalogEntry[] = [
 		details: {
 			assortment:
 				"Термостабильная брусничная начинка, 40% ягод, артикул 00-00010400",
+			availability: "В наличии по карточке товара интернет-магазина",
 			contact: "+7 (999) 983-55-42",
 			packaging: "Ведро 13 кг",
-			price: "5 109 ₽ за 13 кг брусничной начинки (393 ₽/кг)",
+			price: "4 784 ₽ за 13 кг брусничной начинки (368 ₽/кг)",
 		},
 		name: "Мед-Конфитюр",
 		url: confiture,
@@ -339,9 +417,11 @@ const catalog: CatalogEntry[] = [
 			...prodDetails,
 			assortment:
 				"Шоколадная термостабильная начинка «Кремфил» от Puratos, устойчива к выпечке и замораживанию по описанию",
+			availability: "В наличии в витрине «Москва», склад выдачи уточнить",
 			documents:
 				"Спецификация «Кремфил шоколадная 4005727» во вкладке «Описание»",
 			packaging: "Ведро 13 кг",
+			price: "4 628 ₽ за ведро 13 кг шоколадного «Кремфила» в витрине «Москва»",
 		},
 		name: "Продсервис",
 		url: prodFillings,
@@ -364,9 +444,168 @@ const catalog: CatalogEntry[] = [
 				"https://www.rankon.ru/contacts/",
 			],
 			packaging: "Десертные начинки по 14 кг",
+			price: [
+				"«Вишня» 14 кг указана от 980 ₽, точная цена по заявке",
+				"https://www.rankon.ru/products/vishnya3/",
+			],
 		},
 		name: "Ранкон",
 		url: rankon,
+	},
+	{
+		category: "flour",
+		coverage: both([
+			"Доставка по Москве и области. Тариф и минимальную сумму уточните у менеджера",
+			"https://ekorfish.com/delivery/",
+		]),
+		details: {
+			assortment: "Пшеничная мука для пиццы Mamma Mia Pizza, высший сорт",
+			availability: "В наличии на московском складе по карточке товара",
+			city: [
+				"Москва, оптовая база на Открытом шоссе",
+				"https://ekorfish.com/contacts/",
+			],
+			contact: [
+				"+7 (495) 637-82-28 · info@ekorfish.ru",
+				"https://ekorfish.com/contacts/",
+			],
+			packaging: "Мешок 10 кг",
+			price: "781,20 ₽ за мешок 10 кг по базовому тарифу (78,12 ₽/кг)",
+		},
+		name: "ПТК Экор",
+		url: "https://ekorfish.com/products/muka-dlya-pitstsy-10kg-melkombinat-1-10-/",
+	},
+	{
+		category: "flour",
+		coverage: gurmanCoverage,
+		details: {
+			assortment: "Пшеничная хлебопекарная мука «Лимак», высший сорт",
+			availability: orderable,
+			city: ["Томилино, площадка самовывоза", gurmanDelivery],
+			contact: gurmanContact,
+			packaging: "Мешок 10 кг",
+			price: "356 ₽ за мешок 10 кг «Лимак»",
+		},
+		name: "ТД «Гурман»",
+		url: "https://gurman-llc.ru/catalog/muka/muka_pshenichnaya_kh_p_v_s_limak_10_kg/",
+	},
+	{
+		category: "flour",
+		coverage: marrCoverage,
+		details: {
+			assortment: "Пшеничная хлебопекарная мука высшего сорта «Экстра»",
+			availability: orderable,
+			city: ["Одинцово, склад на Восточной улице", marrDelivery],
+			contact: marrContact,
+			packaging: "Коробка 12 кг, 6 пакетов по 2 кг",
+			price: "744 ₽ за коробку 12 кг «Экстра»",
+		},
+		name: "МАРР Руссия",
+		url: `${marrStore}/catalog/bakaleya-napitki/muka/muka-pshenichnaya-v-s-ekstra-12-kg-2-kg-kh-6-sht-rossiya/`,
+	},
+	{
+		category: "yeast",
+		coverage: carrotsCoverage,
+		details: {
+			assortment:
+				"Сухие инстантные дрожжи Angel для сладкого теста, артикул 4577",
+			availability: "В наличии в интернет-магазине и двух магазинах в Москве",
+			city: ["Москва, магазины у Пражской и Савёловской", carrotsDelivery],
+			contact: carrotsContact,
+			packaging: "Пачка 500 г",
+			price: "379 ₽ за пачку 500 г Angel для сладкого теста",
+		},
+		name: "Две Морковки",
+		url: "https://dvemorkovki.ru/catalog/ingredients/4577/",
+	},
+	{
+		category: "yeast",
+		coverage: gurmanCoverage,
+		details: {
+			assortment: "Сухие дрожжи Saf-Instant",
+			availability: orderable,
+			city: ["Томилино, площадка самовывоза", gurmanDelivery],
+			contact: gurmanContact,
+			packaging: "Пачка 500 г, 20 пачек в упаковке",
+			price: "250 ₽ за пачку 500 г или 5 000 ₽ за упаковку из 20 пачек",
+		},
+		name: "ТД «Гурман»",
+		url: "https://gurman-llc.ru/catalog/bakaleya/drozhzhi_sukhie_saf_instant_500_gr/",
+	},
+	{
+		category: "yeast",
+		coverage: marrCoverage,
+		details: {
+			assortment: "Сухие хлебопекарные дрожжи Saf-Instant",
+			availability: orderable,
+			city: ["Одинцово, склад на Восточной улице", marrDelivery],
+			contact: marrContact,
+			packaging: "Пачка 500 г",
+			price: "313 ₽ за пачку 500 г Saf-Instant",
+		},
+		name: "МАРР Руссия",
+		url: `${marrStore}/catalog/vse-dlya-konditera/ingredienty-spetsii/drozhzhi-sukhie-saf-instant-500-g/`,
+	},
+	{
+		category: "fillings",
+		coverage: carrotsCoverage,
+		details: {
+			assortment: "Термостабильная маковая начинка VAL’DE, артикул 407125",
+			availability: "В наличии в интернет-магазине (Москва)",
+			city: ["Москва", carrotsDelivery],
+			contact: carrotsContact,
+			packaging: "Упаковка 1 кг",
+			price: "690 ₽ за 1 кг маковой начинки VAL’DE",
+		},
+		name: "Две Морковки",
+		url: "https://dvemorkovki.ru/catalog/ingredients/spetsii_pryanosti/407125/",
+	},
+	{
+		category: "fillings",
+		coverage: {
+			moscow: {
+				delivery: [
+					"Курьер в пределах МКАД и бесплатный самовывоз",
+					sweetTunDelivery,
+				],
+			},
+			oblast: {
+				delivery: [
+					"Курьер по области или отправка транспортной компанией, тариф по адресу",
+					sweetTunDelivery,
+				],
+			},
+		},
+		details: {
+			assortment:
+				"Термостабильная начинка «Кремфил» с ароматом ванили, модель 23099",
+			availability: orderable,
+			city: ["Москва, район м. Юго-Западная", "https://sweettun.ru/kontakty"],
+			contact: [
+				"8 (800) 511-13-12 · sweettun@yandex.ru",
+				"https://sweettun.ru/kontakty",
+			],
+			packaging: "Ведро 13 кг",
+			price: "3 000 ₽ за ведро 13 кг ванильного «Кремфила» в интернет-магазине",
+		},
+		name: "Sweet Tun",
+		url: "https://sweettun.ru/nachinki-i-pyure/termostabilnye/nachinka-termostabilnaya-kremfil-s-aromatom-vanili-13-kg",
+	},
+	{
+		category: "fillings",
+		coverage: both([
+			"Курьер по Москве и области. Есть варианты через пункты выдачи",
+			"https://pichevieingredienti.ru/delivery",
+		]),
+		details: {
+			assortment: "Термостабильная начинка «Кафа Термо» Ваниллафил Банан",
+			availability: orderable,
+			contact: "zakaz-shop@internet.ru",
+			packaging: "Ведро 13 кг",
+			price: "3 127 ₽ за ведро 13 кг по акции на сайте",
+		},
+		name: "Пищевые ингредиенты №1",
+		url: "https://pichevieingredienti.ru/products/nachinka-kafa-termo-vanillafil-banan-13-kg-vedro-1-100438",
 	},
 ];
 

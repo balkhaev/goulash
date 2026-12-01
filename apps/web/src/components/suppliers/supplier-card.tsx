@@ -25,10 +25,11 @@ import styles from "./supplier-card.module.css";
 import { saveNote, toggleSaved } from "./supplier-workspace";
 
 const summaryFields: SupplierField[] = [
-	"delivery",
-	"minimum",
 	"price",
+	"availability",
 	"packaging",
+	"minimum",
+	"delivery",
 ];
 const mapSummaryFields: SupplierField[] = ["city", "address"];
 const supplierDetailFields: SupplierField[] = ["contact", "city", "documents"];
@@ -45,7 +46,8 @@ export function SupplierFact({
 	const fact = supplier.facts[field];
 
 	if (!fact) {
-		return <span className={styles.unknown}>{unknown}</span>;
+		const missing = field === "availability" ? "Остаток уточнить" : unknown;
+		return <span className={styles.unknown}>{missing}</span>;
 	}
 
 	return (
@@ -100,7 +102,13 @@ export function SupplierStatus({ supplier }: { supplier: Supplier }) {
 	if (supplier.status === "verified") {
 		return (
 			<span className={styles.status} data-kind="verified">
-				<ShieldCheck aria-hidden="true" size={14} /> Сверено с сайтом
+				<ShieldCheck aria-hidden="true" size={14} />
+				<span>
+					Сверено{" "}
+					<time dateTime={supplier.checkedAt}>
+						{supplier.checkedAt.split("-").reverse().join(".")}
+					</time>
+				</span>
 			</span>
 		);
 	}
