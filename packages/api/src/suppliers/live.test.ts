@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { listSuppliers } from "./catalog";
 import { createLiveSupplierSearch } from "./live";
-import { fieldNames, type SupplierFilters } from "./model";
+import { fieldNames, type SupplierFilters, sourceUrl } from "./model";
 
 const filters: SupplierFilters = { category: "flour", region: "moscow" };
 const config = { folderId: "test", modelKey: "test", searchKey: "test" };
@@ -24,12 +24,21 @@ test("all category and delivery-region pairs have comparable suppliers", () => {
 	for (const category of categories) {
 		for (const region of regions) {
 			const suppliers = listSuppliers({ category, region });
-			expect(suppliers.length).toBeGreaterThanOrEqual(3);
+			expect(suppliers.length).toBeGreaterThanOrEqual(4);
 			expect(new Set(suppliers.map(({ id }) => id)).size).toBe(
 				suppliers.length
 			);
 			expect(
-				suppliers.every(({ facts }) => Boolean(facts.contact && facts.delivery))
+				suppliers.every(
+					({ facts, region: offerRegion, status }) =>
+						status === "verified" &&
+						offerRegion === region &&
+						Boolean(facts.assortment && facts.contact && facts.delivery) &&
+						Object.values(facts).every(
+							(fact) =>
+								fact.value.trim() && sourceUrl.safeParse(fact.url).success
+						)
+				)
 			).toBe(true);
 		}
 	}
@@ -84,12 +93,29 @@ test("one request serves concurrent searches and caches only evidence-backed fie
 	expect(modelCalls).toBe(1);
 });
 
-test("without search credentials, Overpass returns attributed leads without invented terms", async () => {
+test("keeps local delivery minimums separate from packaging and free shipping", () => {
+	const moscow = listSuppliers({ category: "fillings", region: "moscow" });
+	const oblast = listSuppliers({ category: "fillings", region: "oblast" });
+	const confitureId = "opt.med-konfitur.ru";
+	const moscowOffer = moscow.find(({ id }) => id === confitureId);
+	const oblastOffer = oblast.find(({ id }) => id === confitureId);
+	expect(moscowOffer?.facts.minimum?.value).toContain("15 000 ₽");
+	expect(moscowOffer?.facts.minimum?.value).not.toContain("25 000 ₽");
+	expect(oblastOffer?.facts.minimum?.value).toContain("25 000 ₽");
+	expect(oblastOffer?.facts.packaging?.value).toBe("Ведро 13 кг");
+	const prodservice = oblast.find(({ id }) => id === "prodservice.shop");
+	expect(prodservice?.facts.delivery?.value).toContain("Бесплатно от 10 000 ₽");
+	expect(prodservice?.facts.minimum?.value).toContain("от любой суммы");
+});
+
+test("Overpass returns only relevant active leads without invented terms", async () => {
 	const request: typeof fetch = Object.assign(
 		(input: string | URL | Request) => {
 			const url = new URL(String(input));
-			expect(url.hostname).toBe("maps.mail.ru");
-			expect(url.searchParams.get("data")).toContain("3600102269");
+			const query = url.searchParams.get("data") ?? "";
+			expect(query).toContain("3600102269");
+			expect(query).toContain("flour_mill");
+			expect(query).not.toContain('nwr["shop"="wholesale"](area.region)');
 			return Promise.resolve(
 				Response.json({
 					elements: [
@@ -98,7 +124,7 @@ test("without search credentials, Overpass returns attributed leads without inve
 							tags: {
 								name: "METRO",
 								shop: "wholesale",
-								website: "https://metro-cc.ru",
+								wholesale: "food",
 							},
 							type: "node",
 						},
@@ -107,24 +133,46 @@ test("without search credentials, Overpass returns attributed leads without inve
 							tags: {
 								"addr:city": "Москва",
 								"contact:phone": "+7 000 000-00-00",
-								name: "METRO",
+								name: "Мука для пекарен",
+								product: "пшеничная мука",
 								shop: "wholesale",
-								website: "https://metro-cc.ru",
+								website: "https://example.com",
 							},
 							type: "node",
 						},
 						{
 							id: 3,
 							tags: {
-								name: "Зелёная Мельница",
+								name: "ООО «Зеленая мельница»",
 								product: "мука",
-								website: "https://green-m.ru",
 							},
 							type: "way",
 						},
 						{
 							id: 4,
-							tags: { name: "Запчасти", shop: "wholesale" },
+							tags: {
+								"disused:industrial": "flour_mill",
+								name: "Закрытая мельница",
+								product: "мука",
+							},
+							type: "way",
+						},
+						{
+							id: 5,
+							tags: {
+								name: "Хлебная продукция",
+								product: "хлеб",
+								shop: "wholesale",
+							},
+							type: "node",
+						},
+						{
+							id: 6,
+							tags: {
+								name: "Офис поставщика муки",
+								product: "мука",
+								website: "https://www.example.com",
+							},
 							type: "node",
 						},
 					],
@@ -141,70 +189,61 @@ test("without search credentials, Overpass returns attributed leads without inve
 		suppliers: [
 			{
 				id: "osm-node-2",
+				region: "moscow",
 				source: "osm",
 				status: "lead",
 				url: "https://www.openstreetmap.org/node/2",
 			},
 		],
 	});
+	expect(result.suppliers[0]?.facts.assortment?.value).toBe("пшеничная мука");
 	expect(result.suppliers[0]?.facts.delivery).toBeUndefined();
 	expect(result.suppliers[0]?.facts.price).toBeUndefined();
 });
 
-test("an Overpass timeout falls back to mapped locations for the requested region", async () => {
-	let calls = 0;
+test("distinguishes an empty map search from a dated fallback with a matching product", async () => {
 	const request: typeof fetch = Object.assign(
 		(input: string | URL | Request) => {
-			calls += 1;
-			const query = new URL(String(input)).searchParams.get("data");
-			if (query?.includes("area(")) {
-				return Promise.resolve(new Response(null, { status: 504 }));
-			}
-			expect(query).toContain("way(id:89279705,89147370)");
+			const query = new URL(String(input)).searchParams.get("data") ?? "";
+			expect(query).toContain("дрожж");
+			expect(query).not.toContain("flour_mill");
 			return Promise.resolve(
-				Response.json({
-					elements: [
-						{
-							id: 89_279_705,
-							tags: { name: "METRO", shop: "wholesale" },
-							type: "way",
-						},
-					],
-				})
+				query.includes("3600051490")
+					? Response.json({ elements: [], remark: "runtime error: timeout" })
+					: Response.json({ elements: [] })
 			);
 		},
 		{ preconnect: fetch.preconnect }
 	);
 	const findMore = createLiveSupplierSearch({}, { request });
-	const result = await findMore({ ...filters, region: "oblast" });
-	expect(result).toMatchObject({
-		mapScope: "reference",
-		source: "osm",
-		status: "complete",
-		suppliers: [{ url: "https://www.openstreetmap.org/way/89279705" }],
-	});
-	expect(await findMore({ ...filters, region: "oblast" })).toEqual(result);
-	expect(calls).toBe(2);
-});
-
-test("an Overpass outage displays a dated OpenStreetMap snapshot", async () => {
-	const request: typeof fetch = Object.assign(
-		() => Promise.resolve(new Response(null, { status: 504 })),
-		{ preconnect: fetch.preconnect }
+	expect(await findMore({ category: "yeast", region: "moscow" })).toMatchObject(
+		{
+			mapScope: "region",
+			source: "osm",
+			status: "complete",
+			suppliers: [],
+		}
 	);
-	const findMore = createLiveSupplierSearch({}, { request });
-	const result = await findMore(filters);
-	expect(result).toMatchObject({
-		mapScope: "snapshot",
-		source: "osm",
-		status: "complete",
-		suppliers: [
-			{
-				checkedAt: "2026-12-01",
-				url: "https://www.openstreetmap.org/way/22882470",
-			},
-		],
-	});
+	expect(await findMore({ category: "yeast", region: "oblast" })).toMatchObject(
+		{
+			mapScope: "snapshot",
+			source: "osm",
+			status: "complete",
+			suppliers: [
+				{
+					checkedAt: "2026-12-01",
+					facts: {
+						address: { value: "Торгово-Промышленная улица, 5" },
+						assortment: {
+							url: "https://online.metro-cc.ru/products/drozhzhi-suhie-saf-instant-500g",
+						},
+					},
+					region: "oblast",
+					status: "lead",
+				},
+			],
+		}
+	);
 });
 
 test("a model outage preserves links and the cooldown caps repeat requests", async () => {

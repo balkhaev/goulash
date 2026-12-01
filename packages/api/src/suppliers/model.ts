@@ -53,6 +53,7 @@ export interface Supplier {
 	facts: Partial<Record<SupplierField, { value: string; url: string }>>;
 	id: string;
 	name: string;
+	region?: SupplierFilters["region"];
 	source?: "osm";
 	status: "verified" | "lead";
 	url: string;
@@ -62,7 +63,7 @@ export type SearchLink = Pick<SourceDocument, "title" | "url">;
 
 export interface LiveSearchResult {
 	links: SearchLink[];
-	mapScope?: "region" | "reference" | "snapshot";
+	mapScope?: "region" | "snapshot";
 	source: "osm" | "yandex";
 	status: "complete" | "links" | "limited" | "error";
 	suppliers: Supplier[];

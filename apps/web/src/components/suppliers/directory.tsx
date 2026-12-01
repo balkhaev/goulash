@@ -108,7 +108,7 @@ export function SupplierDirectory({
 							<h1 className={styles.displayTitle} id="saved-title">
 								Моя подборка
 							</h1>
-							<p>Сохранённые поставщики и заметки в этом браузере.</p>
+							<p>Условия на момент сохранения и ваши заметки.</p>
 						</div>
 						{saved.length > 0 ? (
 							<SupplierGrid
