@@ -17,12 +17,14 @@ import {
 	Info,
 	LoaderCircle,
 } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import { useTRPC } from "@/utils/trpc";
 
 import styles from "./catalog.module.css";
+import { CatalogViewPicker } from "./catalog-view-picker";
 import directory from "./directory.module.css";
+import type { SupplierView } from "./supplier-compact";
 import { type ComparisonSelection, SupplierGrid } from "./supplier-grid";
 import type { useSupplierWorkspace } from "./supplier-workspace";
 
@@ -102,10 +104,12 @@ function CatalogLoading() {
 function LiveResults({
 	result,
 	comparison,
+	view,
 	workspace,
 }: {
 	result: LiveSearchResult;
 	comparison: ComparisonSelection;
+	view: SupplierView;
 	workspace: Workspace;
 }) {
 	const fromMap = result.source === "osm";
@@ -142,7 +146,13 @@ function LiveResults({
 				</div>
 				<SupplierGrid
 					comparison={comparison}
+					label={
+						fromMap
+							? "Найденные на карте поставщики"
+							: "Найденные в интернете поставщики"
+					}
 					suppliers={result.suppliers}
+					view={view}
 					workspace={workspace}
 				/>
 			</section>
@@ -190,6 +200,7 @@ export function CatalogResults({
 	query: string;
 	workspace: Workspace;
 }) {
+	const [view, setView] = useState<SupplierView>("cards");
 	const trpc = useTRPC();
 	const catalog = useQuery(
 		trpc.suppliers.list.queryOptions(filters, {
@@ -224,23 +235,26 @@ export function CatalogResults({
 						{suppliers ? ` · ${pluralSuppliers(suppliers.length)}` : ""}
 					</p>
 				</div>
-				<Button
-					className={styles.searchButton}
-					disabled={searching}
-					onClick={findMore}
-					variant="outline"
-				>
-					{searching ? (
-						<LoaderCircle
-							aria-hidden="true"
-							className={styles.spinner}
-							data-icon="inline-start"
-						/>
-					) : (
-						<Compass aria-hidden="true" data-icon="inline-start" />
-					)}
-					{searching ? "Ищем…" : "Найти ещё"}
-				</Button>
+				<div className={styles.resultsActions}>
+					<CatalogViewPicker onChange={setView} view={view} />
+					<Button
+						className={styles.searchButton}
+						disabled={searching}
+						onClick={findMore}
+						variant="outline"
+					>
+						{searching ? (
+							<LoaderCircle
+								aria-hidden="true"
+								className={styles.spinner}
+								data-icon="inline-start"
+							/>
+						) : (
+							<Compass aria-hidden="true" data-icon="inline-start" />
+						)}
+						{searching ? "Ищем…" : "Найти ещё"}
+					</Button>
+				</div>
 			</div>
 			{found > 0 && (
 				<div className={styles.resultNotice}>
@@ -275,7 +289,9 @@ export function CatalogResults({
 			{suppliers && suppliers.length > 0 ? (
 				<SupplierGrid
 					comparison={comparison}
+					label={`Каталог поставщиков · ${categories[filters.category].label}`}
 					suppliers={suppliers}
+					view={view}
 					workspace={workspace}
 				/>
 			) : null}
@@ -293,6 +309,7 @@ export function CatalogResults({
 				<LiveResults
 					comparison={comparison}
 					result={result}
+					view={view}
 					workspace={workspace}
 				/>
 			) : null}

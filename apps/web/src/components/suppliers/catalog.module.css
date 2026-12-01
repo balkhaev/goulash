@@ -244,6 +244,17 @@
 	margin-block-end: 15px;
 }
 
+.resultsHeader {
+	flex-wrap: wrap;
+}
+
+.resultsActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
 .sectionTitleBlock p {
 	margin-block-start: 6px;
 	font-size: 14px;
@@ -442,6 +453,17 @@
 		padding-inline: 9px;
 		font-size: 12px;
 	}
+	.resultsHeader {
+		flex-wrap: wrap;
+	}
+
+	.resultsActions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+	}
+
 	.sectionTitleBlock p {
 		font-size: 13px;
 	}

@@ -17,9 +17,11 @@ const supplierFields: SupplierField[] = ["city", "documents"];
 const mapFields: SupplierField[] = ["website"];
 
 export function SupplierDetails({
+	extraFields,
 	supplier,
 	note,
 }: {
+	extraFields?: SupplierField[];
 	supplier: Supplier;
 	note: string;
 }) {
@@ -46,7 +48,10 @@ export function SupplierDetails({
 				/>
 			</summary>
 			<div className={styles.detailContent}>
-				<FactRows names={names} supplier={supplier} />
+				<FactRows
+					names={extraFields ? [...extraFields, ...names] : names}
+					supplier={supplier}
+				/>
 				<label className={styles.noteLabel} htmlFor={noteId}>
 					Моя заметка
 				</label>
