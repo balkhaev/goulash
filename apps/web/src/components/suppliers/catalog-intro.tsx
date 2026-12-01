@@ -1,25 +1,24 @@
-import { ArrowDown, MapPin } from "lucide-react";
+import { Button } from "@goulash/ui/components/button";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
 import styles from "./catalog.module.css";
 
-export function CatalogIntro() {
+export function CatalogIntro({ onCatalog }: { onCatalog: () => void }) {
 	return (
 		<section aria-labelledby="catalog-title" className={styles.hero}>
 			<div className={styles.heroCopy}>
-				<div className={styles.heroRegion}>
-					<MapPin aria-hidden="true" size={16} /> Москва и Подмосковье
-				</div>
 				<h1 className={styles.heroTitle} id="catalog-title">
 					Поставщики для пекарен
 				</h1>
-				<p>
-					Найдите муку, дрожжи и начинки, сравните условия и свяжитесь с
-					поставщиком напрямую.
-				</p>
-				<a className={styles.heroAction} href="#catalog-browser">
-					К каталогу <ArrowDown aria-hidden="true" size={16} />
-				</a>
+				<p>Мука, дрожжи и начинки с доставкой по Москве и Подмосковью.</p>
+				<Button
+					className={styles.heroAction}
+					onClick={onCatalog}
+					variant="secondary"
+				>
+					Весь каталог <ArrowRight aria-hidden="true" data-icon="inline-end" />
+				</Button>
 			</div>
 			<div className={styles.heroVisual}>
 				<Image
