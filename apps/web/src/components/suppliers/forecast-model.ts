@@ -63,7 +63,7 @@ export function initialForecastDraft(): ForecastDraft {
 	};
 }
 
-function quantity(raw: string, limit: number, minimum = 0) {
+export function parseQuantity(raw: string, limit: number, minimum = 0) {
 	const text = raw.trim();
 	if (!decimal.test(text)) {
 		return null;
@@ -73,16 +73,16 @@ function quantity(raw: string, limit: number, minimum = 0) {
 }
 
 function days(raw: string, maximum: number, minimum = 0) {
-	const value = quantity(raw, maximum, minimum);
+	const value = parseQuantity(raw, maximum, minimum);
 	return value !== null && Number.isInteger(value) ? value : null;
 }
 
 export function parseForecastDraft(draft: ForecastDraft): ForecastInput | null {
 	const weeks = draft.weeks.flatMap((week) => {
-		const value = quantity(week, 1_000_000);
+		const value = parseQuantity(week, 1_000_000);
 		return value === null ? [] : [value];
 	});
-	const stock = quantity(draft.stock, 1_000_000);
+	const stock = parseQuantity(draft.stock, 1_000_000);
 	const leadDays = days(draft.leadDays, 90);
 	const coverageDays = days(draft.coverageDays, 90, 1);
 	const reserveDays = days(draft.reserveDays, 30);
@@ -104,8 +104,8 @@ export function parseCustomQuote(
 	kilograms: string,
 	rubles: string
 ): SupplierPackQuote | undefined {
-	const weight = quantity(kilograms, 1_000_000, 0.001);
-	const price = quantity(rubles, 10_000_000);
+	const weight = parseQuantity(kilograms, 1_000_000, 0.001);
+	const price = parseQuantity(rubles, 10_000_000);
 	if (weight === null || price === null) {
 		return;
 	}
@@ -118,6 +118,15 @@ function roundUp(value: number) {
 	return Math.abs(value - nearest) <= roundingError
 		? nearest
 		: Math.ceil(value);
+}
+
+export function packOrder(needKg: number, quote: SupplierPackQuote) {
+	const packages = roundUp(needKg / quote.kilograms);
+	return {
+		cost: Math.round(packages * quote.rubles * 100) / 100,
+		orderKg: packages * quote.kilograms,
+		packages,
+	};
 }
 
 function scenario(
@@ -133,26 +142,18 @@ function scenario(
 		0,
 		daily * (input.coverageDays + input.reserveDays) - projectedStock
 	);
-	const packages = quote ? roundUp(need / quote.kilograms) : null;
-	const orderKg =
-		quote && packages !== null
-			? packages * quote.kilograms
-			: roundUp(need * 100) / 100;
-	const cost =
-		quote && packages !== null
-			? Math.round(packages * quote.rubles * 100) / 100
-			: null;
+	const order = quote ? packOrder(need, quote) : null;
 
 	return {
-		cost,
+		cost: order?.cost ?? null,
 		id,
 		leadUsage,
 		orderByDays:
 			daily > 0
 				? Math.max(0, input.stock / daily - input.leadDays - input.reserveDays)
 				: null,
-		orderKg,
-		packages,
+		orderKg: order?.orderKg ?? roundUp(need * 100) / 100,
+		packages: order?.packages ?? null,
 		preDeliveryShortage: Math.max(0, leadUsage - input.stock),
 		weeklyUsage,
 	};

@@ -1,5 +1,5 @@
 import { Button } from "@goulash/ui/components/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import Image from "next/image";
 
 import styles from "./catalog.module.css";
@@ -12,13 +12,19 @@ export function CatalogIntro({ onCatalog }: { onCatalog: () => void }) {
 					Поставщики для пекарен
 				</h1>
 				<p>Мука, дрожжи и начинки с доставкой по Москве и Подмосковью.</p>
-				<Button
-					className={styles.heroAction}
-					onClick={onCatalog}
-					variant="secondary"
-				>
-					Весь каталог <ArrowRight aria-hidden="true" data-icon="inline-end" />
-				</Button>
+				<div className={styles.heroActions}>
+					<Button
+						className={styles.heroAction}
+						onClick={onCatalog}
+						variant="secondary"
+					>
+						Весь каталог{" "}
+						<ArrowRight aria-hidden="true" data-icon="inline-end" />
+					</Button>
+					<a className={styles.heroLink} href="#market-analysis">
+						Анализ рынка <ArrowDown aria-hidden="true" size={16} />
+					</a>
+				</div>
 			</div>
 			<div className={styles.heroVisual}>
 				<Image

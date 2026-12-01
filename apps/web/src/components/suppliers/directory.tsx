@@ -9,6 +9,7 @@ import { comparisonKey } from "./comparison-key";
 import styles from "./directory.module.css";
 import { DirectoryHeader, type DirectoryView } from "./directory-header";
 import { DirectoryOverview } from "./directory-overview";
+import type { PurchaseOffer } from "./market/delivery-model";
 import { PurchaseForecast } from "./purchase-forecast";
 import type { RecommendedOffer } from "./recommended-offers";
 import { SavedSuppliers } from "./saved-suppliers";
@@ -21,10 +22,12 @@ const compareLimit = 3;
 export function SupplierDirectory({
 	initialFilters,
 	initialSuppliers,
+	purchaseOffers,
 	recommendations,
 }: {
 	initialFilters: SupplierFilters;
 	initialSuppliers: Supplier[];
+	purchaseOffers: Record<SupplierFilters["region"], PurchaseOffer[]>;
 	recommendations: Record<SupplierFilters["region"], RecommendedOffer[]>;
 }) {
 	const [filters, setFilters] = useState(initialFilters);
@@ -123,6 +126,7 @@ export function SupplierDirectory({
 						onCatalog={showCatalog}
 						onCategory={openCategory}
 						onRegion={changeRegion}
+						purchaseOffers={purchaseOffers[filters.region]}
 						region={filters.region}
 					/>
 				) : null}

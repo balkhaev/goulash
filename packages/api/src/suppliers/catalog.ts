@@ -1,5 +1,6 @@
 import {
 	type Supplier,
+	type SupplierDeliveryPolicy,
 	type SupplierFilters,
 	type SupplierPackQuote,
 	supplierDomain,
@@ -21,6 +22,7 @@ type FactsInput = Partial<
 };
 interface RegionalTerms {
 	delivery: FactInput;
+	deliveryPolicy?: SupplierDeliveryPolicy;
 	minimum?: FactInput;
 }
 type Coverage = Partial<Record<SupplierFilters["region"], RegionalTerms>>;
@@ -97,12 +99,14 @@ const prodPickup: FactInput = [
 	"Самовывоз от любой суммы, пропуск оформить у менеджера",
 	prodDelivery,
 ];
+const prodDeliveryPolicy = { freeRouteFromRubles: 10_000 };
 const prodCoverage: Coverage = {
 	moscow: {
 		delivery: [
 			"В пределах ТТК по пятницам, в Коммунарку по графику. Бесплатно от 10 000 ₽ на маршруте",
 			prodDelivery,
 		],
+		deliveryPolicy: prodDeliveryPolicy,
 		minimum: prodPickup,
 	},
 	oblast: {
@@ -110,6 +114,7 @@ const prodCoverage: Coverage = {
 			"Мытищи, Химки, Красногорск, Одинцово и другие города по графику. Бесплатно от 10 000 ₽ на маршруте",
 			prodDelivery,
 		],
+		deliveryPolicy: prodDeliveryPolicy,
 		minimum: prodPickup,
 	},
 };
@@ -253,11 +258,18 @@ const catalog: CatalogEntry[] = [
 		category: "flour",
 		coverage: {
 			moscow: {
-				delivery: "Быстрая доставка по Москве, тариф рассчитывается по адресу",
+				delivery: [
+					"Доставка от 100 кг в пределах 150 км от магазина, тариф по адресу",
+					"https://ramkhp.ru/",
+				],
+				deliveryPolicy: { minimumKilograms: 100 },
 			},
 			oblast: {
-				delivery:
-					"Доставка по заявке, тариф по расстоянию. Магазин в пос. Дружба, Раменское",
+				delivery: [
+					"Доставка от 100 кг в пределах 150 км от магазина в пос. Дружба, тариф по адресу",
+					"https://ramkhp.ru/",
+				],
+				deliveryPolicy: { minimumKilograms: 100 },
 			},
 		},
 		details: {
@@ -435,6 +447,7 @@ const catalog: CatalogEntry[] = [
 					"Сборка заказа занимает 1–3 рабочих дня. Доставка по Москве или до терминала ТК",
 					confitureTerms,
 				],
+				deliveryPolicy: { minimumRubles: 15_000 },
 				minimum: ["15 000 ₽ для доставки по Москве или до ТК", confitureTerms],
 			},
 			oblast: {
@@ -442,6 +455,7 @@ const catalog: CatalogEntry[] = [
 					"По Московской области. Самовывоз из Хотькова, ул. Полевая, 2",
 					confitureTerms,
 				],
+				deliveryPolicy: { minimumRubles: 25_000 },
 				minimum: [
 					"25 000 ₽ для доставки по области, 15 000 ₽ для самовывоза",
 					confitureTerms,
@@ -882,13 +896,15 @@ export function listSuppliers({ category, region }: SupplierFilters) {
 		if (listedCategory !== category || !terms) {
 			continue;
 		}
+		const { deliveryPolicy, ...regionalFacts } = terms;
 		const facts = Object.fromEntries(
-			Object.entries({ ...details, ...terms }).flatMap(([field, detail]) =>
-				detail ? [[field, sourceFact(detail, url)]] : []
+			Object.entries({ ...details, ...regionalFacts }).flatMap(
+				([field, detail]) => (detail ? [[field, sourceFact(detail, url)]] : [])
 			)
 		);
 		suppliers.push({
 			checkedAt: reviewedAt,
+			deliveryPolicy,
 			facts,
 			id: supplierDomain(url),
 			name,

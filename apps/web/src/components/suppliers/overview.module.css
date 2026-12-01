@@ -90,6 +90,22 @@
 	border-block-start: 1px solid var(--directory-line);
 }
 
+.calculate {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--directory-green);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.calculate:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
 	.offers {
 		grid-template-columns: minmax(0, 1fr);
