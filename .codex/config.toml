@@ -15,5 +15,4 @@ command = "npx"
 args = ["-y", "next-devtools-mcp@latest"]
 
 [mcp_servers.better-auth]
-type = "http"
 url = "https://mcp.better-auth.com/mcp"
