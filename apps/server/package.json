@@ -1,0 +1,32 @@
+{
+  "name": "server",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
+    "dev": "node ../../.devhub/launch.cjs apps/server:dev",
+    "start": "bun run dist/index.mjs",
+    "env:generate": "varlock codegen",
+    "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
+  },
+  "dependencies": {
+    "@goulash/api": "workspace:*",
+    "@goulash/auth": "workspace:*",
+    "@goulash/db": "workspace:*",
+    "@hono/trpc-server": "^0.4.2",
+    "@trpc/server": "catalog:",
+    "better-auth": "catalog:",
+    "evlog": "catalog:",
+    "hono": "^4.13.18",
+    "varlock": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@goulash/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "tsdown": "^0.23.7",
+    "typescript": "catalog:"
+  }
+}

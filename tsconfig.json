@@ -1,0 +1,3 @@
+{
+  "extends": "@goulash/config/tsconfig.base.json"
+}

@@ -1,0 +1,58 @@
+{
+  "compose": {
+    "file": "docker-compose.yml",
+    "project": "goulash",
+    "services": [
+      "postgres"
+    ]
+  },
+  "id": "goulash",
+  "launch": {
+    "apps/server:dev": [
+      "server"
+    ],
+    "apps/web:dev": [
+      "web"
+    ],
+    "dev": [
+      "server",
+      "web"
+    ],
+    "dev:server": [
+      "server"
+    ],
+    "dev:web": [
+      "web"
+    ]
+  },
+  "name": "Goulash",
+  "services": [
+    {
+      "command": "bun run --hot src/index.ts",
+      "cwd": "apps/server",
+      "env": {
+        "PORT": "3028"
+      },
+      "id": "server",
+      "name": "server",
+      "needs": [
+        "docker:goulash"
+      ],
+      "port": 3028
+    },
+    {
+      "command": "next dev --port 3029",
+      "cwd": "apps/web",
+      "env": {},
+      "id": "web",
+      "name": "web",
+      "port": 3029,
+      "ui": [
+        {
+          "label": "Приложение",
+          "url": "/"
+        }
+      ]
+    }
+  ]
+}

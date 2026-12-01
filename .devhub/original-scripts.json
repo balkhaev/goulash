@@ -1,0 +1,16 @@
+{
+  "packages": {
+    "package.json": {
+      "dev": "turbo run dev",
+      "dev:server": "turbo run dev -F server --",
+      "dev:web": "turbo run dev -F web --"
+    },
+    "apps/server/package.json": {
+      "dev": "bun run --hot src/index.ts"
+    },
+    "apps/web/package.json": {
+      "dev": "next dev --port 3001"
+    }
+  },
+  "version": 1
+}

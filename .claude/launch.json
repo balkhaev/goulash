@@ -1,0 +1,25 @@
+{
+  "configurations": [
+    {
+      "name": "server",
+      "port": 3028,
+      "runtimeArgs": [
+        "F:/code/devhub/src/cli.ts",
+        "attach",
+        "goulash/server"
+      ],
+      "runtimeExecutable": "bun"
+    },
+    {
+      "name": "web",
+      "port": 3029,
+      "runtimeArgs": [
+        "F:/code/devhub/src/cli.ts",
+        "attach",
+        "goulash/web"
+      ],
+      "runtimeExecutable": "bun"
+    }
+  ],
+  "version": "0.0.1"
+}
