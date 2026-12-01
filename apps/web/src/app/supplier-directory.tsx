@@ -60,10 +60,13 @@ function LiveResults({
 	renderCards: RenderCards;
 }) {
 	const fromMap = result.source === "osm";
-	const mapNote =
-		result.mapScope === "reference"
-			? "Поиск по всему региону не ответил. Показываем несколько известных объектов с карты. Уточните ассортимент и доставку у продавца."
-			: "Кандидаты из OpenStreetMap в выбранном регионе. Уточните ассортимент и доставку у продавца.";
+	const mapNotes = {
+		reference:
+			"Поиск по всему региону не ответил. Показываем известные объекты с карты.",
+		region: "Кандидаты из OpenStreetMap в выбранном регионе.",
+		snapshot:
+			"OpenStreetMap не ответил. Показываем сохранённые сведения об объектах с карты.",
+	};
 	if (result.suppliers.length > 0) {
 		return (
 			<section aria-labelledby="live-heading" className={styles.liveResults}>
@@ -73,7 +76,7 @@ function LiveResults({
 					</h2>
 					<p>
 						{fromMap
-							? mapNote
+							? `${mapNotes[result.mapScope ?? "region"]} Уточните ассортимент и доставку у продавца.`
 							: "Сведения извлечены из фрагментов страниц. Проверьте условия на сайте поставщика."}
 					</p>
 				</div>

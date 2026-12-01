@@ -62,7 +62,7 @@ export type SearchLink = Pick<SourceDocument, "title" | "url">;
 
 export interface LiveSearchResult {
 	links: SearchLink[];
-	mapScope?: "region" | "reference";
+	mapScope?: "region" | "reference" | "snapshot";
 	source: "osm" | "yandex";
 	status: "complete" | "links" | "limited" | "error";
 	suppliers: Supplier[];

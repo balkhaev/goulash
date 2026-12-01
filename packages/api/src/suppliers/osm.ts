@@ -12,10 +12,6 @@ const endpoint = "https://maps.mail.ru/osm/tools/overpass/api/interpreter";
 const userAgent =
 	"Goulash-Supplier-Directory/1.0 (+https://goulash.balkhaev.com)";
 const regions = { moscow: 3_600_102_269, oblast: 3_600_051_490 };
-const referenceLocations = {
-	moscow: [22_882_470],
-	oblast: [89_279_705, 89_147_370],
-};
 
 const productWords = {
 	fillings: /начинк|конфитюр|кондитерск.{0,8}ингредиент|bakery ingredients/iu,
@@ -38,7 +34,55 @@ const responseSchema = z.object({
 	remark: z.string().optional(),
 });
 
-type Tags = NonNullable<z.infer<typeof elementSchema>["tags"]>;
+type OsmElement = z.infer<typeof elementSchema>;
+type Tags = NonNullable<OsmElement["tags"]>;
+
+// Selected OpenStreetMap objects checked on 2026-12-01, © OpenStreetMap contributors (ODbL).
+const referenceLocations: Record<SupplierFilters["region"], OsmElement[]> = {
+	moscow: [
+		{
+			id: 22_882_470,
+			tags: {
+				"addr:city": "Москва",
+				"addr:housenumber": "165Б",
+				"addr:street": "Дмитровское шоссе",
+				"contact:phone": "+7 495 5021004",
+				"contact:website": "https://online.metro-cc.ru",
+				name: "METRO",
+				shop: "wholesale",
+			},
+			type: "way",
+		},
+	],
+	oblast: [
+		{
+			id: 89_279_705,
+			tags: {
+				"addr:city": "Чёрная Грязь",
+				"addr:housenumber": "5",
+				"addr:street": "Торгово-Промышленная улица",
+				"contact:phone": "+7 495 9261900",
+				"contact:website": "https://online.metro-cc.ru",
+				name: "METRO",
+				shop: "wholesale",
+			},
+			type: "way",
+		},
+		{
+			id: 89_147_370,
+			tags: {
+				"addr:housenumber": "вл3 с1",
+				"addr:street": "Автомобильный проезд",
+				"contact:phone": "+7 495 2800793",
+				"contact:website": "https://www.selgros.ru/",
+				name: "Зельгрос",
+				shop: "wholesale",
+				wholesale: "supermarket",
+			},
+			type: "way",
+		},
+	],
+};
 
 function queryFor(region: SupplierFilters["region"]) {
 	const search = [
@@ -155,6 +199,10 @@ async function loadRegion(
 	region: SupplierFilters["region"],
 	request: typeof fetch
 ) {
+	const snapshot = {
+		elements: referenceLocations[region],
+		mapScope: "snapshot" as const,
+	};
 	try {
 		return {
 			elements: await fetchElements(queryFor(region), request),
@@ -162,14 +210,19 @@ async function loadRegion(
 		};
 	} catch (error) {
 		if (error instanceof Error && error.name === "OverpassHTTP429") {
-			throw error;
+			return snapshot;
 		}
-		const ids = referenceLocations[region].join(",");
-		const query = `[out:json][timeout:5];way(id:${ids});out tags;`;
+	}
+
+	const ids = snapshot.elements.map(({ id }) => id).join(",");
+	const query = `[out:json][timeout:5];way(id:${ids});out tags;`;
+	try {
 		return {
 			elements: await fetchElements(query, request),
 			mapScope: "reference" as const,
 		};
+	} catch {
+		return snapshot;
 	}
 }
 
@@ -178,7 +231,10 @@ export async function searchOsmSuppliers(
 	request: typeof fetch
 ) {
 	const { elements, mapScope } = await loadRegion(filters.region, request);
-	const checkedAt = new Date().toISOString().slice(0, 10);
+	const checkedAt =
+		mapScope === "snapshot"
+			? "2026-12-01"
+			: new Date().toISOString().slice(0, 10);
 	const known = listSuppliers(filters);
 	const domains = new Set(known.map((entry) => entry.id));
 	const names = new Set(known.map((entry) => normalizeName(entry.name)));

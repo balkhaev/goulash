@@ -109,7 +109,8 @@ export function createLiveSupplierSearch(
 			})
 			.then((result) => {
 				const fullResult =
-					result.status === "complete" && result.mapScope !== "reference";
+					result.status === "complete" &&
+					(result.source !== "osm" || result.mapScope === "region");
 				const ttl = fullResult ? DAY_MS : RETRY_DELAY_MS;
 				cache.set(key, { expiresAt: now() + ttl, result });
 				return result;
