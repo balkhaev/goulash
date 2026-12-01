@@ -1,22 +1,17 @@
 import type { SupplierFilters } from "@goulash/api/suppliers/model";
+import type { ReactNode } from "react";
 
 import directory from "../directory.module.css";
-import { DeliveryCalculator } from "./delivery-calculator";
-import type { PurchaseOffer } from "./delivery-model";
 import styles from "./market.module.css";
 import { numberFormat, regionalProduction } from "./market-data";
 import { PriceChart } from "./price-chart";
 
 export function MarketAnalysis({
-	offers,
-	onOfferChange,
-	region,
-	selectedKey,
+	calculator,
+	category,
 }: {
-	offers: PurchaseOffer[];
-	onOfferChange: (key: string) => void;
-	region: SupplierFilters["region"];
-	selectedKey: string;
+	calculator: ReactNode;
+	category?: SupplierFilters["category"];
 }) {
 	return (
 		<section
@@ -60,13 +55,11 @@ export function MarketAnalysis({
 				</a>
 			</div>
 			<div className={styles.workspace}>
-				<PriceChart />
-				<DeliveryCalculator
-					offers={offers}
-					onOfferChange={onOfferChange}
-					region={region}
-					selectedKey={selectedKey}
+				<PriceChart
+					initialView={category === "flour" ? "retail" : category}
+					key={category}
 				/>
+				{calculator}
 			</div>
 		</section>
 	);

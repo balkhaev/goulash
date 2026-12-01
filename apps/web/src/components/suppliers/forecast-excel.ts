@@ -8,11 +8,14 @@ import {
 	scenarioLabels,
 	scenarioSequence,
 } from "./forecast-model";
+import { estimateForecastDelivery } from "./market/delivery-model";
 import { type ForecastPlan, formatForecastDate } from "./saved-forecast";
 
 const quantityFormat = "#,##0.000";
 const moneyFormat = "#,##0.00";
-const columns = [34, 20, 17, 15, 20, 21, 20].map((width) => ({ width }));
+const columns = [34, 20, 17, 15, 20, 21, 20, 18, 19].map((width) => ({
+	width,
+}));
 const sheetOptions = { columns, sheet: "План закупки", showGridLines: false };
 
 function note(value: string, startColumn = 0): CellObject {
@@ -61,10 +64,13 @@ export function forecastSheet(
 		"Расход, кг/нед.",
 		"Заказ, кг",
 		"Упаковок",
-		"Бюджет, ₽",
+		"Товар, ₽",
 		"Дефицит до поставки, кг",
 		"Крайний срок, дней",
 	];
+	if (pricing?.delivery) {
+		header.push("Доставка, ₽", "С доставкой, ₽");
+	}
 	const rows: SheetData = [
 		[],
 		[{ ...note("План закупки"), fontSize: 15, fontWeight: "bold", height: 24 }],
@@ -103,6 +109,13 @@ export function forecastSheet(
 				numberCell(item.preDeliveryShortage, quantityFormat),
 				numberCell(orderDelay(item)),
 			];
+			if (pricing?.delivery) {
+				const delivery = estimateForecastDelivery(item, pricing);
+				row.push(
+					numberCell(delivery?.delivery ?? null, moneyFormat),
+					numberCell(delivery?.total ?? null, moneyFormat)
+				);
+			}
 			if (id === "base") {
 				return row.map((cell) =>
 					cell && typeof cell === "object"
@@ -155,7 +168,9 @@ export function forecastSheet(
 		rows.push([
 			{
 				...note(
-					"Бюджет включает стоимость товара. Доставка и минимальная сумма заказа зависят от условий поставщика."
+					pricing.delivery
+						? "Доставка учитывает сохранённый тариф и условия поставщика. Пустая ячейка означает, что тариф неизвестен, партия ниже минимума или заказ не нужен."
+						: "Указана стоимость товара. Условия доставки и минимальный заказ зависят от поставщика."
 				),
 				height: 22,
 			},

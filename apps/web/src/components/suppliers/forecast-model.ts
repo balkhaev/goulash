@@ -30,6 +30,7 @@ export interface ForecastScenario {
 	cost: number | null;
 	id: ScenarioId;
 	leadUsage: number;
+	needKg: number;
 	orderByDays: number | null;
 	orderKg: number;
 	packages: number | null;
@@ -142,18 +143,19 @@ function scenario(
 		0,
 		daily * (input.coverageDays + input.reserveDays) - projectedStock
 	);
-	const order = quote ? packOrder(need, quote) : null;
+	const order = quote
+		? packOrder(need, quote)
+		: { cost: null, orderKg: roundUp(need * 100) / 100, packages: null };
 
 	return {
-		cost: order?.cost ?? null,
+		...order,
 		id,
 		leadUsage,
+		needKg: need,
 		orderByDays:
 			daily > 0
 				? Math.max(0, input.stock / daily - input.leadDays - input.reserveDays)
 				: null,
-		orderKg: order?.orderKg ?? roundUp(need * 100) / 100,
-		packages: order?.packages ?? null,
 		preDeliveryShortage: Math.max(0, leadUsage - input.stock),
 		weeklyUsage,
 	};

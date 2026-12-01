@@ -76,3 +76,48 @@ test("leaves price and packaging blank when the plan has no quote", () => {
 	assert.equal(row?.[3], null);
 	assert.equal(row?.[4], null);
 });
+
+test("restores delivery terms and exports the tariff applied to each scenario", () => {
+	const priced = {
+		...saved,
+		plan: {
+			...saved.plan,
+			pricing: {
+				delivery: {
+					deliveryRubles: 500,
+					policy: { freeRouteFromRubles: 7000, minimumKilograms: 190 },
+					routeConfirmed: true,
+				},
+				quote: { kilograms: 25, label: "Мука", rubles: 808 },
+			},
+		},
+	};
+	const [restored] = parseSavedForecasts(JSON.stringify([priced]));
+	assert.deepEqual(restored, priced);
+	const rows = forecastSheet(restored.plan, restored.name, restored.plan.asOf);
+	const totals = rows.flatMap((row) => {
+		const [label] = row;
+		if (
+			!label ||
+			typeof label !== "object" ||
+			label.type !== String ||
+			row.length !== 9
+		) {
+			return [];
+		}
+		return [
+			row
+				.slice(7)
+				.map((cell) =>
+					cell && typeof cell === "object" && "value" in cell
+						? cell.value
+						: null
+				),
+		];
+	});
+	assert.deepEqual(totals, [
+		[null, null],
+		[500, 6964],
+		[0, 7272],
+	]);
+});

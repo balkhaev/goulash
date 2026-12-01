@@ -1,6 +1,7 @@
-import type { SupplierPackQuote } from "@goulash/api/suppliers/model";
+import { Button } from "@goulash/ui/components/button";
 import {
 	AlertTriangle,
+	ArrowRight,
 	ArrowUpRight,
 	CalendarClock,
 	PackageCheck,
@@ -16,6 +17,8 @@ import {
 	scenarioLabels,
 	scenarioSequence,
 } from "./forecast-model";
+import { estimateForecastDelivery } from "./market/delivery-model";
+import type { ForecastPlan } from "./saved-forecast";
 
 const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 const kilograms = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });
@@ -38,18 +41,20 @@ export function ForecastResults({
 	actions,
 	historical,
 	input,
+	onDelivery,
 	plans,
-	quote,
-	priceSource,
+	pricing,
 }: {
 	actions?: ReactNode;
 	historical: boolean;
 	input: ForecastInput;
+	onDelivery?: () => void;
 	plans: Record<ScenarioId, ForecastScenario>;
-	quote?: SupplierPackQuote;
-	priceSource?: { url: string; checkedAt: string };
+	pricing?: ForecastPlan["pricing"];
 }) {
 	const { base, high } = plans;
+	const quote = pricing?.quote;
+	const priceSource = pricing?.source;
 	const scale = Math.max(high.orderKg, 1);
 	return (
 		<section aria-labelledby="forecast-results" className={styles.results}>
@@ -102,6 +107,7 @@ export function ForecastResults({
 			<div className={styles.scenarioList}>
 				{scenarioSequence.map((key) => {
 					const item = plans[key];
+					const delivery = estimateForecastDelivery(item, pricing);
 					return (
 						<div
 							className={styles.scenario}
@@ -120,9 +126,28 @@ export function ForecastResults({
 							<div className={styles.scenarioValues}>
 								<strong>{kilograms.format(item.orderKg)} кг к заказу</strong>
 								{item.cost === null ? null : (
-									<span>≈ {format.format(item.cost)} ₽</span>
+									<span>Товар · {format.format(item.cost)} ₽</span>
 								)}
 							</div>
+							{typeof delivery?.total === "number" &&
+							typeof delivery.delivery === "number" ? (
+								<div className={styles.scenarioValues}>
+									<strong>
+										С доставкой · {format.format(delivery.total)} ₽
+									</strong>
+									<span>Тариф · {format.format(delivery.delivery)} ₽</span>
+								</div>
+							) : null}
+							{delivery?.minimumMet === false ? (
+								<p className={styles.scenarioRisk}>
+									Партия ниже минимума доставки
+								</p>
+							) : null}
+							{delivery?.minimumMet && delivery.total === null ? (
+								<p className={styles.scenarioRisk}>
+									Укажите тариф в анализе рынка
+								</p>
+							) : null}
 							{item.preDeliveryShortage > 0.000_001 && key !== "base" ? (
 								<p className={styles.scenarioRisk}>
 									До поставки может не хватить{" "}
@@ -135,8 +160,9 @@ export function ForecastResults({
 			</div>
 			{quote ? (
 				<p className={styles.source}>
-					Оценка стоимости товара. Доставку и минимальную сумму заказа
-					учитывайте по условиям продавца.{" "}
+					{pricing.delivery
+						? "Итог учитывает тариф для выбранного поставщика и региона. "
+						: "Показана стоимость товара. "}
 					{priceSource ? (
 						<a href={priceSource.url} rel="noreferrer noopener" target="_blank">
 							Цена на {priceSource.checkedAt.split("-").reverse().join(".")}{" "}
@@ -144,6 +170,18 @@ export function ForecastResults({
 						</a>
 					) : null}
 				</p>
+			) : null}
+			{onDelivery ? (
+				<Button
+					className={styles.action}
+					onClick={onDelivery}
+					variant="outline"
+				>
+					{pricing && !pricing.delivery
+						? "Сравнить с каталогом в анализе рынка"
+						: "Рассчитать доставку"}
+					<ArrowRight aria-hidden="true" data-icon="inline-end" />
+				</Button>
 			) : null}
 			{actions}
 			<details className={styles.method}>
