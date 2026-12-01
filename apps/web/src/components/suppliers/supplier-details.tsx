@@ -58,6 +58,14 @@ export function SupplierDetails({
 					placeholder="Что уточнить при звонке?"
 					value={note}
 				/>
+				{supplier.status === "lead" ? (
+					<p className={styles.checkedDate}>
+						Данные получены{" "}
+						<time dateTime={supplier.checkedAt}>
+							{supplier.checkedAt.split("-").reverse().join(".")}
+						</time>
+					</p>
+				) : null}
 				{supplier.region ? (
 					<p className={styles.checkedDate}>
 						Регион подбора · {regions[supplier.region]}
